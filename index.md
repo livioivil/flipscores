@@ -88,17 +88,34 @@ summary(mod)
 
 # Test only X, with a one-sided alternative
 mod_x <- flipscores(Y ~ Z + X, data = dt, family = poisson(),
-                    to_be_tested = "X", alternative = "greater",
+                    tested_coeffs = "X", alternative = "greater",
                     flips = flips)
-mod_x$summary_table
-#>   .assign response coefficient  estimate   score       se        z      pcor
-#> X       2        Y           X 0.4440212 50.4787 10.64208 4.743311 0.4699345
-#>             p
-#> X 0.001001001
+summary(mod_x)
+#> 
+#> Call:
+#> flipscores(formula = Y ~ Z + X, family = "poisson(link='log')", 
+#>     data = dt, alternative = "greater", tested_coeffs = "X", 
+#>     flips = flips)
+#> 
+#> Coefficients:
+#>             estimate   score      se       z    pcor     p
+#> (Intercept)   0.1521      NA      NA      NA      NA    NA
+#> ZLow          0.1972      NA      NA      NA      NA    NA
+#> ZHigh         0.3658      NA      NA      NA      NA    NA
+#> X             0.4440 50.4787 10.6421  4.7433  0.4699 0.001
+#> 
+#> (Dispersion parameter for poisson family taken to be 1)
+#> 
+#>     Null deviance: 108.297  on 89  degrees of freedom
+#> Residual deviance:  82.096  on 86  degrees of freedom
+#> AIC: 271.84
+#> 
+#> Number of Fisher Scoring iterations: 5
 ```
 
-Use the coefficient names from `names(coef(mod))` in `to_be_tested`. For
-example, the factor `Z` has coefficients `ZLow` and `ZHigh`.
+Use the coefficient names from `names(coef(mod))` in `tested_coeffs` (or
+`to_be_tested`). For example, the factor `Z` has coefficients `ZLow` and
+`ZHigh`.
 
 ### ANOVA and model updates
 
@@ -135,7 +152,47 @@ anova(mod0, mod, n_flips = 999)
 #> Model 1: Y ~ Z
 #> Model 2: Y ~ Z + X
 #>                    Ncoeff Mahalanobis        p
-#> Model 2 vs Model 1      1    0.096346 0.001001
+#> Model 2 vs Model 1      1    0.093064 0.001001
+```
+
+### Combining coefficient tests
+
+[`combine_contrasts()`](https://livioivil.github.io/flipscores/reference/combine_tests.md)
+combines the coefficients of each model term using the Mahalanobis
+statistic, giving ANOVA-like tests.
+[`combine_tests()`](https://livioivil.github.io/flipscores/reference/combine_tests.md)
+can combine a chosen set of coefficients or all selected coefficients
+together. The examples reuse `mod` and its flips, excluding the
+intercept.
+
+``` r
+
+term_tests <- flipscores(list(counts = mod),
+                         tested_coeffs = c("ZLow", "ZHigh", "X"),
+                         flips = flips)
+
+# Tests for Z and X, matching anova(mod)
+summary(combine_contrasts(term_tests))
+#>      model coefficient        stat ntests       S        p
+#> 1 counts.1           Z Mahalanobis      2 3.74743 0.166166
+#> 2 counts.2           X Mahalanobis      1 0.09311 0.001001
+
+# Tests for Z and X using Fisher's combination
+summary(combine_contrasts(term_tests, comb_funct = "Fisher"))
+#>      model coefficient   stat ntests     S        p
+#> 1 counts.1           Z Fisher      2 3.963 0.104104
+#> 2 counts.2           X Fisher      1 6.907 0.001001
+
+# Test Z alone by combining its two coefficient tests
+summary(combine_tests(term_tests, comb_funct = "Mahalanobis",
+                       by_list = list(Z = c("counts.ZLow", "counts.ZHigh"))))
+#>   model coefficient        stat ntests     S      p
+#> 1     Z        many Mahalanobis      2 3.747 0.1662
+
+# Overall test of Z and X using maxT
+summary(combine_tests(term_tests, comb_funct = "maxT"))
+#>     model coefficient stat ntests     S        p
+#> 1 overall        many maxT      3 4.743 0.001001
 ```
 
 ### Confidence intervals
@@ -160,21 +217,51 @@ dt$Ybin <- rbinom(n, size = 1, prob = plogis(eta - 0.5))
 dt$Ynb <- rnbinom(n, mu = exp(eta), size = 3)
 
 binary <- flipscores(Ybin ~ Z + X, data = dt, family = binomial(),
-                     to_be_tested = "X", flips = flips)
-binary$summary_table
-#>   .assign response coefficient  estimate    score       se        z      pcor
-#> X       2     Ybin           X 0.3259728 5.335452 4.086607 1.305595 0.1376218
-#>           p
-#> X 0.2122122
+                     flips = flips)
+summary(binary)
+#> 
+#> Call:
+#> flipscores(formula = Ybin ~ Z + X, family = "binomial(link='logit')", 
+#>     data = dt, flips = flips)
+#> 
+#> Coefficients:
+#>              estimate     score        se         z      pcor     p
+#> (Intercept) -0.028445 -0.207997  2.704225 -0.076916 -0.008113 0.944
+#> ZLow        -0.874827 -3.043548  1.881955 -1.617227 -0.170650 0.124
+#> ZHigh        0.129890  0.475813  1.914264  0.248562  0.026218 0.812
+#> X            0.325973  5.335452  4.086607  1.305595  0.137622 0.212
+#> 
+#> (Dispersion parameter for binomial family taken to be 1)
+#> 
+#>     Null deviance: 123.65  on 89  degrees of freedom
+#> Residual deviance: 117.97  on 86  degrees of freedom
+#> AIC: 125.97
+#> 
+#> Number of Fisher Scoring iterations: 4
 
 negative_binomial <- flipscores(Ynb ~ Z + X, data = dt,
                                 family = "negbinom",
-                                to_be_tested = "X", flips = flips)
-negative_binomial$summary_table
-#>   .assign response coefficient  estimate    score       se        z      pcor
-#> X       2      Ynb           X 0.5894862 32.65189 7.685991 4.248235 0.4554586
-#>             p
-#> X 0.001001001
+                                flips = flips)
+summary(negative_binomial)
+#> 
+#> Call:
+#> flipscores(formula = Ynb ~ Z + X, family = "Negative Binomial(3.5779)(link='log')", 
+#>     data = dt, flips = flips)
+#> 
+#> Coefficients:
+#>             estimate    score       se        z     pcor     p
+#> (Intercept) -0.19108 -4.20267  4.84317 -0.86775 -0.09303 0.336
+#> ZLow         0.51933  6.69695  3.74211  1.78962  0.19187 0.068
+#> ZHigh        0.84407 10.91361  3.90549  2.79443  0.29959 0.007
+#> X            0.58949 32.65189  7.68599  4.24823  0.45546 0.001
+#> 
+#> (Dispersion parameter for Negative Binomial(3.5779) family taken to be 1.053374)
+#> 
+#>     Null deviance: 138.702  on 89  degrees of freedom
+#> Residual deviance:  99.197  on 86  degrees of freedom
+#> AIC: 297.2
+#> 
+#> Number of Fisher Scoring iterations: 1
 ```
 
 ### Linear models with one or more responses
@@ -194,16 +281,26 @@ dt$Y2 <- 0.5 * dt$X + rnorm(n)
 
 linear <- flipscores_lm(Y1 ~ Z + X, data = dt,
                         tested_coeffs = "X", flips = flips)
-linear$summary_table
-#>   .assign response coefficient    score    p.values
-#> 1      NA       Y1           X 55.02558 0.001001001
+summary(linear)
+#> Flip-score Linear Model
+#> Call: flipscores_lm(formula = Y1 ~ Z + X, data = dt, tested_coeffs = "X", 
+#>     flips = flips)
+#> score_type = Standardized, n_flips = , alternative = two.sided
+#> 
+#>  response coefficient score p.values
+#>        Y1           X 55.03 0.001001
 
 linear_multi <- flipscores_lm(cbind(Y1, Y2) ~ Z + X, data = dt,
                               tested_coeffs = "X", flips = flips)
-linear_multi$summary_table
-#>   .assign response coefficient    score    p.values
-#> 1      NA       Y1           X 55.02558 0.001001001
-#> 2      NA       Y2           X 38.54845 0.001001001
+summary(linear_multi)
+#> Flip-score Linear Model
+#> Call: flipscores_lm(formula = cbind(Y1, Y2) ~ Z + X, data = dt, tested_coeffs = "X", 
+#>     flips = flips)
+#> score_type = Standardized, n_flips = , alternative = two.sided
+#> 
+#>  response coefficient score p.values
+#>        Y1           X 55.03 0.001001
+#>        Y2           X 38.55 0.001001
 ```
 
 ### Joint tests across models or responses
@@ -212,8 +309,8 @@ Pass a named list of fitted GLMs to
 [`flipscores()`](https://livioivil.github.io/flipscores/reference/flipscores.md)
 to test several models with synchronized flips. The models may use
 different response families. The result has class `jfs`;
-[`as.data.frame()`](https://rdrr.io/r/base/as.data.frame.html) extracts
-its summary table.
+[`summary()`](https://rdrr.io/r/base/summary.html) extracts its summary
+table.
 
 ``` r
 
@@ -221,7 +318,7 @@ models <- list(
   counts = glm(Y ~ Z + X, data = dt, family = poisson()),
   binary = glm(Ybin ~ Z + X, data = dt, family = binomial())
 )
-joint <- flipscores(models, to_be_tested = c("X", "ZLow", "ZHigh"),
+joint <- flipscores(models, tested_coeffs = c("X", "ZLow", "ZHigh"),
                      flips = flips)
 summary(joint)
 #>    model response coefficient estimate   score     se       z     pcor        p
@@ -240,70 +337,94 @@ response.
 
 joint_formulas <- flipscores(
   list(first = Y1 ~ Z + X, second = Y2 ~ Z + X),
-  data = dt, family = gaussian(), to_be_tested = "X", flips = flips
+  data = dt, family = gaussian(), tested_coeffs = "X", flips = flips
 )
-as.data.frame(joint_formulas)
-#>    model .assign response coefficient  estimate    score        se        z
-#> 1  first       2       Y1           X 0.7877086 55.02558 10.724997 5.130592
-#> 2 second       2       Y2           X 0.5518333 38.54845  9.555715 4.034073
-#>        pcor           p
-#> 1 0.5500572 0.001001001
-#> 2 0.4324980 0.001001001
+summary(joint_formulas)
+#>    model response coefficient estimate score     se     z   pcor        p
+#> 1  first       Y1           X   0.7877 55.03 10.725 5.131 0.5501 0.001001
+#> 2 second       Y2           X   0.5518 38.55  9.556 4.034 0.4325 0.001001
 
 joint_response <- flipscores(cbind(Y1, Y2) ~ Z + X, data = dt,
-                              family = gaussian(), to_be_tested = "X",
+                              family = gaussian(), tested_coeffs = "X",
                               flips = flips)
-as.data.frame(joint_response)
-#>   model .assign response coefficient  estimate    score        se        z
-#> 1  mod1       2       Y1           X 0.7877086 55.02558 10.724997 5.130592
-#> 2  mod2       2       Y2           X 0.5518333 38.54845  9.555715 4.034073
-#>        pcor           p
-#> 1 0.5500572 0.001001001
-#> 2 0.4324980 0.001001001
+summary(joint_response)
+#>   model response coefficient estimate score     se     z   pcor        p
+#> 1  mod1       Y1           X   0.7877 55.03 10.725 5.131 0.5501 0.001001
+#> 2  mod2       Y2           X   0.5518 38.55  9.556 4.034 0.4325 0.001001
 ```
 
 ### Multiple testing and combined hypotheses
 
-[`flipscores::p.adjust()`](https://livioivil.github.io/flipscores/reference/jfs-methods.md)
-adds adjusted p-values to the result’s summary table. The `maxT` and
-`minP` methods use the synchronized flip distribution.
+After [`library(flipscores)`](https://livioivil.github.io/flipscores/),
+[`p.adjust()`](https://livioivil.github.io/flipscores/reference/jfs-methods.md)
+dispatches on the input class. For flip-score results it adds adjusted
+p-values to the result’s summary table, using `maxT` by default. The
+`maxT` and `minP` methods use the synchronized flip distribution.
+Numeric vectors are passed to
+[`stats::p.adjust()`](https://rdrr.io/r/stats/p.adjust.html), using
+Holm’s correction by default.
 
 ``` r
 
-adjusted <- flipscores::p.adjust(joint, method = "maxT")
-as.data.frame(adjusted)
-#>    model .assign response coefficient   estimate     score        se          z
-#> 1 counts       1        Y        ZLow  0.1972401  4.273627  4.663523  0.9163946
-#> 2 counts       1        Y       ZHigh  0.3657580  8.707871  4.912686  1.7725276
-#> 3 counts       2        Y           X  0.4440212 50.478703 10.642081  4.7433113
-#> 4 binary       1     Ybin        ZLow -0.8748267 -3.043548  1.881955 -1.6172267
-#> 5 binary       1     Ybin       ZHigh  0.1298901  0.475813  1.914264  0.2485618
-#> 6 binary       2     Ybin           X  0.3259728  5.335452  4.086607  1.3055948
-#>          pcor           p       p.adj
-#> 1  0.10562216 0.327327327 0.002002002
-#> 2  0.20181941 0.058058058 0.599599600
-#> 3  0.46993450 0.001001001 0.299299299
-#> 4 -0.17064960 0.124124124 0.499499499
-#> 5  0.02621803 0.811811812 0.399399399
-#> 6  0.13762179 0.212212212 0.899899900
+adjusted <- p.adjust(joint, method = "maxT")
+summary(adjusted)
+#>    model response coefficient estimate   score     se       z     pcor        p
+#> 1 counts        Y        ZLow   0.1972  4.2736  4.664  0.9164  0.10562 0.327327
+#> 2 counts        Y       ZHigh   0.3658  8.7079  4.913  1.7725  0.20182 0.058058
+#> 3 counts        Y           X   0.4440 50.4787 10.642  4.7433  0.46993 0.001001
+#> 4 binary     Ybin        ZLow  -0.8748 -3.0435  1.882 -1.6172 -0.17065 0.124124
+#> 5 binary     Ybin       ZHigh   0.1299  0.4758  1.914  0.2486  0.02622 0.811812
+#> 6 binary     Ybin           X   0.3260  5.3355  4.087  1.3056  0.13762 0.212212
+#>      p.adj
+#> 1 0.002002
+#> 2 0.599600
+#> 3 0.299299
+#> 4 0.499499
+#> 5 0.399399
+#> 6 0.899900
 
-adjusted_minp <- flipscores::p.adjust(joint, method = "minP")
-as.data.frame(adjusted_minp)
-#>    model .assign response coefficient   estimate     score        se          z
-#> 1 counts       1        Y        ZLow  0.1972401  4.273627  4.663523  0.9163946
-#> 2 counts       1        Y       ZHigh  0.3657580  8.707871  4.912686  1.7725276
-#> 3 counts       2        Y           X  0.4440212 50.478703 10.642081  4.7433113
-#> 4 binary       1     Ybin        ZLow -0.8748267 -3.043548  1.881955 -1.6172267
-#> 5 binary       1     Ybin       ZHigh  0.1298901  0.475813  1.914264  0.2485618
-#> 6 binary       2     Ybin           X  0.3259728  5.335452  4.086607  1.3055948
-#>          pcor           p       p.adj
-#> 1  0.10562216 0.327327327 0.007007007
-#> 2  0.20181941 0.058058058 0.599599600
-#> 3  0.46993450 0.001001001 0.299299299
-#> 4 -0.17064960 0.124124124 0.599599600
-#> 5  0.02621803 0.811811812 0.399399399
-#> 6  0.13762179 0.212212212 0.899899900
+adjusted_minp <- p.adjust(joint, method = "minP")
+summary(adjusted_minp)
+#>    model response coefficient estimate   score     se       z     pcor        p
+#> 1 counts        Y        ZLow   0.1972  4.2736  4.664  0.9164  0.10562 0.327327
+#> 2 counts        Y       ZHigh   0.3658  8.7079  4.913  1.7725  0.20182 0.058058
+#> 3 counts        Y           X   0.4440 50.4787 10.642  4.7433  0.46993 0.001001
+#> 4 binary     Ybin        ZLow  -0.8748 -3.0435  1.882 -1.6172 -0.17065 0.124124
+#> 5 binary     Ybin       ZHigh   0.1299  0.4758  1.914  0.2486  0.02622 0.811812
+#> 6 binary     Ybin           X   0.3260  5.3355  4.087  1.3056  0.13762 0.212212
+#>      p.adj
+#> 1 0.007007
+#> 2 0.599600
+#> 3 0.299299
+#> 4 0.599600
+#> 5 0.399399
+#> 6 0.899900
+
+# Adjust a single fitted model and inspect its adjusted p-values
+adjusted_model <- p.adjust(mod)
+adjusted_model$summary_table
+#>             .assign response coefficient  estimate     score        se
+#> (Intercept)       0        Y (Intercept) 0.1521459  5.249486  5.667331
+#> ZLow              1        Y        ZLow 0.1972401  4.273627  4.663523
+#> ZHigh             1        Y       ZHigh 0.3657580  8.707871  4.912686
+#> X                 2        Y           X 0.4440212 50.478703 10.642081
+#>                     z      pcor           p       p.adj
+#> (Intercept) 0.9262713 0.1036541 0.355355355 0.599599600
+#> ZLow        0.9163946 0.1056222 0.327327327 0.599599600
+#> ZHigh       1.7725276 0.2018194 0.058058058 0.199199199
+#> X           4.7433113 0.4699345 0.001001001 0.002002002
+
+# Numeric input uses the standard stats methods
+p.adjust(c(first = 0.01, second = 0.04, third = 0.20), method = "BH")
+#>  first second  third 
+#>   0.03   0.06   0.20
 ```
+
+Use the exported
+[`p.adjust()`](https://livioivil.github.io/flipscores/reference/jfs-methods.md)
+generic for result objects;
+[`stats::p.adjust()`](https://rdrr.io/r/stats/p.adjust.html) itself does
+not dispatch on their classes.
 
 [`combine_tests()`](https://livioivil.github.io/flipscores/reference/combine_tests.md)
 tests a combined hypothesis over all tests, over groups defined by
@@ -330,7 +451,7 @@ summary(combine_tests(joint, by = "coefficient", comb_funct = "Fisher"))
 selected <- list(X_across_models = c("counts.X", "binary.X"))
 summary(combine_tests(joint, by_list = selected))
 #>             model coefficient stat ntests     S        p
-#> 1 X_across_models        <NA> maxT      2 4.743 0.001001
+#> 1 X_across_models        ZLow maxT      2 4.743 0.001001
 
 # Global tests for each term within each model
 summary(combine_contrasts(joint))
@@ -366,11 +487,11 @@ pairwise_tests
 #>   Control - Low   0.8748  3.0435 0.12412
 #>  Control - High  -0.1299 -0.4758 0.81181
 #>      Low - High  -1.0047 -3.5188 0.07908
-as.data.frame(flipscores::p.adjust(as.jfs(pairwise_tests), method = "maxT"))
-#>         contrast   estimate     Score    p.value     p.adj
-#> 1  Control - Low  0.8748267  3.043548 0.12412412 0.2992993
-#> 2 Control - High -0.1298901 -0.475813 0.81181181 0.8998999
-#> 3     Low - High -1.0047168 -3.518813 0.07907908 0.1991992
+summary(p.adjust(as.jfs(pairwise_tests), method = "maxT"))
+#>         contrast estimate   Score p.value  p.adj
+#> 1  Control - Low   0.8748  3.0435 0.12412 0.2993
+#> 2 Control - High  -0.1299 -0.4758 0.81181 0.8999
+#> 3     Low - High  -1.0047 -3.5188 0.07908 0.1992
 
 # Dunnett-like comparisons against Control, the first factor level
 flipscores_contrasts(binary_glm, dunnett ~ Z, flips = flips)
