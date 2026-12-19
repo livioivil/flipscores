@@ -45,7 +45,7 @@ combine_contrasts(mods, comb_funct = "Mahalanobis", tail = 0)
   NULL (default) or a list of vectors. For each vector of the list it
   combines test statistics with position given by the element of the
   vector. If the vectors in the list are characters, these refer to
-  names(mods\$Tspace).
+  colnames(mods\$Tspace).
 
 - tail:
 

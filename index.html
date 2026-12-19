@@ -72,224 +72,335 @@
 <p>De Santis, R., Goeman, J. J., Davenport, S., Hemerik, J., &amp; Finos, L. (2025) Permutation-based multiple testing when fitting many generalized linear models Electronic Journal of Statistics 19 (2), 3317-3332 <a href="https://doi.org/10.1214/25-EJS2409" class="external-link uri">https://doi.org/10.1214/25-EJS2409</a></p>
 </div>
 <div class="section level2">
-<h2 id="some-examples">Some examples<a class="anchor" aria-label="anchor" href="#some-examples"></a>
+<h2 id="examples">Examples<a class="anchor" aria-label="anchor" href="#examples"></a>
 </h2>
+<p>The examples below run in order and use simulated data. Seeds and shared sign flips make the results reproducible. We use 999 flips to keep the examples quick; the default is 5000.</p>
+<div class="section level3">
+<h3 id="fit-a-glm-and-test-its-coefficients">Fit a GLM and test its coefficients<a class="anchor" aria-label="anchor" href="#fit-a-glm-and-test-its-coefficients"></a>
+</h3>
+<p><code><a href="reference/flipscores.html">flipscores()</a></code> fits a GLM and tests its coefficients by sign-flipping score contributions. <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> reports estimates, scores and p-values.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://livioivil.github.io/flipscores/">flipscores</a></span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
-<span><span class="va">dt</span><span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>X<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">20</span><span class="op">)</span>,</span>
-<span>   Z<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="va">LETTERS</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span><span class="op">]</span>,length.out<span class="op">=</span><span class="fl">20</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">dt</span><span class="op">$</span><span class="va">Y</span><span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/stats/Poisson.html" class="external-link">rpois</a></span><span class="op">(</span>n<span class="op">=</span><span class="fl">20</span>,lambda<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">dt</span><span class="op">$</span><span class="va">X</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">mod</span><span class="op">=</span><span class="fu"><a href="reference/flipscores.html">flipscores</a></span><span class="op">(</span><span class="va">Y</span><span class="op">~</span><span class="va">Z</span><span class="op">+</span><span class="va">X</span>,data<span class="op">=</span><span class="va">dt</span>,family<span class="op">=</span><span class="st">"poisson"</span>,x<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">n</span> <span class="op">&lt;-</span> <span class="fl">90</span></span>
+<span><span class="va">dt</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>  X <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span>,</span>
+<span>  Z <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Control"</span>, <span class="st">"Low"</span>, <span class="st">"High"</span><span class="op">)</span>, each <span class="op">=</span> <span class="va">n</span> <span class="op">/</span> <span class="fl">3</span><span class="op">)</span>,</span>
+<span>             levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Control"</span>, <span class="st">"Low"</span>, <span class="st">"High"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">eta</span> <span class="op">&lt;-</span> <span class="fl">0.3</span> <span class="op">+</span> <span class="fl">0.4</span> <span class="op">*</span> <span class="va">dt</span><span class="op">$</span><span class="va">X</span> <span class="op">+</span> <span class="fl">0.3</span> <span class="op">*</span> <span class="op">(</span><span class="va">dt</span><span class="op">$</span><span class="va">Z</span> <span class="op">==</span> <span class="st">"High"</span><span class="op">)</span></span>
+<span><span class="va">dt</span><span class="op">$</span><span class="va">Y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Poisson.html" class="external-link">rpois</a></span><span class="op">(</span><span class="va">n</span>, lambda <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">eta</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">flips</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/make_flips.html">make_flips</a></span><span class="op">(</span>n_obs <span class="op">=</span> <span class="va">n</span>, n_flips <span class="op">=</span> <span class="fl">999</span>,</span>
+<span>                    obs_names <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">rownames</a></span><span class="op">(</span><span class="va">dt</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">mod</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/flipscores.html">flipscores</a></span><span class="op">(</span><span class="va">Y</span> <span class="op">~</span> <span class="va">Z</span> <span class="op">+</span> <span class="va">X</span>, data <span class="op">=</span> <span class="va">dt</span>, family <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/family.html" class="external-link">poisson</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>                  flips <span class="op">=</span> <span class="va">flips</span>, x <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">mod</span><span class="op">)</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Call:</span></span>
 <span><span class="co">#&gt; flipscores(formula = Y ~ Z + X, family = "poisson(link='log')", </span></span>
-<span><span class="co">#&gt;     data = data, score_type = "standardized", n_flips = 5000, </span></span>
-<span><span class="co">#&gt;     alternative = "two.sided", to_be_tested = c("(Intercept)", </span></span>
-<span><span class="co">#&gt;     "ZB", "ZC", "X"), precompute_flips = TRUE, x = TRUE)</span></span>
+<span><span class="co">#&gt;     data = dt, flips = flips, x = TRUE)</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Coefficients:</span></span>
-<span><span class="co">#&gt;             estimate    score       se        z     pcor     p</span></span>
-<span><span class="co">#&gt; (Intercept) -0.10259 -0.72287  2.71274 -0.26647 -0.08824 0.755</span></span>
-<span><span class="co">#&gt; ZB          -0.15010 -0.71249  2.17890 -0.32699 -0.10415 0.667</span></span>
-<span><span class="co">#&gt; ZC           0.16332  0.81062  2.22317  0.36462  0.11735 0.678</span></span>
-<span><span class="co">#&gt; X            0.94385 16.20584  4.72718  3.42823  0.67119 0.011</span></span>
+<span><span class="co">#&gt;             estimate   score      se       z    pcor     p</span></span>
+<span><span class="co">#&gt; (Intercept)   0.1521  5.2495  5.6673  0.9263  0.1037 0.355</span></span>
+<span><span class="co">#&gt; ZLow          0.1972  4.2736  4.6635  0.9164  0.1056 0.327</span></span>
+<span><span class="co">#&gt; ZHigh         0.3658  8.7079  4.9127  1.7725  0.2018 0.058</span></span>
+<span><span class="co">#&gt; X             0.4440 50.4787 10.6421  4.7433  0.4699 0.001</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; (Dispersion parameter for poisson family taken to be 1)</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;     Null deviance: 27.135  on 19  degrees of freedom</span></span>
-<span><span class="co">#&gt; Residual deviance: 12.888  on 16  degrees of freedom</span></span>
-<span><span class="co">#&gt; AIC: 57.459</span></span>
+<span><span class="co">#&gt;     Null deviance: 108.297  on 89  degrees of freedom</span></span>
+<span><span class="co">#&gt; Residual deviance:  82.096  on 86  degrees of freedom</span></span>
+<span><span class="co">#&gt; AIC: 271.84</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Number of Fisher Scoring iterations: 5</span></span>
 <span></span>
-<span><span class="co"># Anova test</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/stats/anova.html" class="external-link">anova</a></span><span class="op">(</span><span class="va">mod</span><span class="op">)</span></span>
+<span><span class="co"># Test only X, with a one-sided alternative</span></span>
+<span><span class="va">mod_x</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/flipscores.html">flipscores</a></span><span class="op">(</span><span class="va">Y</span> <span class="op">~</span> <span class="va">Z</span> <span class="op">+</span> <span class="va">X</span>, data <span class="op">=</span> <span class="va">dt</span>, family <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/family.html" class="external-link">poisson</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>                    to_be_tested <span class="op">=</span> <span class="st">"X"</span>, alternative <span class="op">=</span> <span class="st">"greater"</span>,</span>
+<span>                    flips <span class="op">=</span> <span class="va">flips</span><span class="op">)</span></span>
+<span><span class="va">mod_x</span><span class="op">$</span><span class="va">summary_table</span></span>
+<span><span class="co">#&gt;   .assign response coefficient  estimate   score       se        z      pcor</span></span>
+<span><span class="co">#&gt; X       2        Y           X 0.4440212 50.4787 10.64208 4.743311 0.4699345</span></span>
+<span><span class="co">#&gt;             p</span></span>
+<span><span class="co">#&gt; X 0.001001001</span></span></code></pre></div>
+<p>Use the coefficient names from <code>names(coef(mod))</code> in <code>to_be_tested</code>. For example, the factor <code>Z</code> has coefficients <code>ZLow</code> and <code>ZHigh</code>.</p>
+</div>
+<div class="section level3">
+<h3 id="anova-and-model-updates">ANOVA and model updates<a class="anchor" aria-label="anchor" href="#anova-and-model-updates"></a>
+</h3>
+<p><code><a href="https://rdrr.io/r/stats/anova.html" class="external-link">anova()</a></code> tests whole terms, including factors with several coefficients, or compares two nested models. <code><a href="https://rdrr.io/r/stats/update.html" class="external-link">update()</a></code> refits a model after a formula change. <code><a href="https://rdrr.io/r/stats/confint.html" class="external-link">confint()</a></code> obtains confidence intervals by inverting score tests.</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/stats/anova.html" class="external-link">anova</a></span><span class="op">(</span><span class="va">mod</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Analysis of Deviance Table (Type III test)</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Model: poisson, link: log</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Inference is provided by FlipScores approach (5000 sign flips).</span></span>
+<span><span class="co">#&gt; Inference is provided by FlipScores approach (999 sign flips).</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Model: Y ~ Z + X</span></span>
-<span><span class="co">#&gt;   Ncoeff Mahalanobis      p</span></span>
-<span><span class="co">#&gt; Z      2     0.75546 0.6994</span></span>
-<span><span class="co">#&gt; X      1     0.02941 0.0114</span></span>
-<span><span class="co"># or</span></span>
-<span><span class="va">mod0</span><span class="op">=</span><span class="fu"><a href="reference/flipscores.html">flipscores</a></span><span class="op">(</span><span class="va">Y</span><span class="op">~</span><span class="va">Z</span>,data<span class="op">=</span><span class="va">dt</span>,family<span class="op">=</span><span class="st">"poisson"</span>,x<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/stats/anova.html" class="external-link">anova</a></span><span class="op">(</span><span class="va">mod0</span>,<span class="va">mod</span><span class="op">)</span></span>
+<span><span class="co">#&gt;   Ncoeff Mahalanobis        p</span></span>
+<span><span class="co">#&gt; Z      2      3.7474 0.166166</span></span>
+<span><span class="co">#&gt; X      1      0.0931 0.001001</span></span>
+<span></span>
+<span><span class="va">mod0</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/update.html" class="external-link">update</a></span><span class="op">(</span><span class="va">mod</span>, formula <span class="op">=</span> <span class="va">.</span> <span class="op">~</span> <span class="va">.</span> <span class="op">-</span> <span class="va">X</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/anova.html" class="external-link">anova</a></span><span class="op">(</span><span class="va">mod0</span>, <span class="va">mod</span>, n_flips <span class="op">=</span> <span class="fl">999</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Analysis of Deviance Table (Type III test)</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Model: poisson, link: log</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Inference is provided by FlipScores approach (5000 sign flips).</span></span>
+<span><span class="co">#&gt; Inference is provided by FlipScores approach (999 sign flips).</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Model 1: Y ~ Z</span></span>
 <span><span class="co">#&gt; Model 2: Y ~ Z + X</span></span>
-<span><span class="co">#&gt;                    Ncoeff Mahalanobis      p</span></span>
-<span><span class="co">#&gt; Model 2 vs Model 1      1     0.02898 0.0134</span></span>
-<span><span class="co"># and</span></span>
-<span><span class="va">mod0</span><span class="op">=</span><span class="fu"><a href="reference/flipscores.html">flipscores</a></span><span class="op">(</span><span class="va">Y</span><span class="op">~</span><span class="va">X</span>,data<span class="op">=</span><span class="va">dt</span>,family<span class="op">=</span><span class="st">"poisson"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/stats/anova.html" class="external-link">anova</a></span><span class="op">(</span><span class="va">mod0</span>,<span class="va">mod</span><span class="op">)</span></span>
-<span><span class="co">#&gt; Analysis of Deviance Table (Type III test)</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Model: poisson, link: log</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Inference is provided by FlipScores approach ( sign flips).</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Model 1: Y ~ X</span></span>
-<span><span class="co">#&gt; Model 2: Y ~ Z + X</span></span>
-<span><span class="co">#&gt;                    Ncoeff Mahalanobis     p</span></span>
-<span><span class="co">#&gt; Model 2 vs Model 1      2      1.4212 0.522</span></span></code></pre></div>
-<div class="section level3">
-<h3 id="custom-contrasts">Custom contrasts<a class="anchor" aria-label="anchor" href="#custom-contrasts"></a>
-</h3>
-<p>The <code><a href="reference/flipscores_contrasts.html">flipscores_contrasts()</a></code> helper defines factor contrasts with a syntax similar to <code>emmeans</code>, or accepts a custom coefficient contrast matrix in the spirit of <code>multcomp::glht()</code>, then applies the flip-score test.</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">11</span><span class="op">)</span></span>
-<span><span class="va">toy</span><span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
-<span>  trt<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"A"</span>,<span class="st">"B"</span><span class="op">)</span>, each<span class="op">=</span><span class="fl">15</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="op">)</span></span>
-<span><span class="va">toy</span><span class="op">$</span><span class="va">y</span><span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html" class="external-link">rbinom</a></span><span class="op">(</span><span class="fl">30</span>, <span class="fl">1</span>, <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">toy</span><span class="op">$</span><span class="va">trt</span><span class="op">==</span><span class="st">"B"</span>, <span class="fl">.65</span>, <span class="fl">.35</span><span class="op">)</span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">toy_fit</span><span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm</a></span><span class="op">(</span><span class="va">y</span><span class="op">~</span><span class="va">trt</span>, data<span class="op">=</span><span class="va">toy</span>, family<span class="op">=</span><span class="va">binomial</span>, x<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Formula interface</span></span>
-<span><span class="fu"><a href="reference/flipscores_contrasts.html">flipscores_contrasts</a></span><span class="op">(</span><span class="va">toy_fit</span>, <span class="va">pairwise</span> <span class="op">~</span> <span class="va">trt</span>,</span>
-<span>                     n_flips<span class="op">=</span><span class="fl">500</span>, seed<span class="op">=</span><span class="fl">1</span><span class="op">)</span></span>
-<span><span class="co">#&gt; Flip-score custom contrasts</span></span>
-<span><span class="co">#&gt; score_type = standardized, n_flips = 500, alternative = two.sided</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;  contrast  estimate     Score p.value</span></span>
-<span><span class="co">#&gt;     A - B -3.332205 -3.409809   0.002</span></span>
-<span></span>
-<span><span class="co"># Dunnett-like all-versus-one comparisons</span></span>
-<span><span class="va">toy3</span><span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
-<span>  trt<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Control"</span>,<span class="st">"Low"</span>,<span class="st">"High"</span><span class="op">)</span>, each<span class="op">=</span><span class="fl">12</span><span class="op">)</span>,</span>
-<span>             levels<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Control"</span>,<span class="st">"Low"</span>,<span class="st">"High"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="op">)</span></span>
-<span><span class="va">toy3</span><span class="op">$</span><span class="va">y</span><span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html" class="external-link">rbinom</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">toy3</span><span class="op">)</span>, <span class="fl">1</span>,</span>
-<span>              <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">toy3</span><span class="op">$</span><span class="va">trt</span><span class="op">==</span><span class="st">"High"</span>, <span class="fl">.7</span>,</span>
-<span>                     <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">toy3</span><span class="op">$</span><span class="va">trt</span><span class="op">==</span><span class="st">"Low"</span>, <span class="fl">.55</span>, <span class="fl">.35</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">toy3_fit</span><span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm</a></span><span class="op">(</span><span class="va">y</span><span class="op">~</span><span class="va">trt</span>, data<span class="op">=</span><span class="va">toy3</span>, family<span class="op">=</span><span class="va">binomial</span>, x<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span></span>
-<span><span class="fu"><a href="reference/flipscores_contrasts.html">flipscores_contrasts</a></span><span class="op">(</span><span class="va">toy3_fit</span>, <span class="va">dunnett</span> <span class="op">~</span> <span class="va">trt</span>,</span>
-<span>                     n_flips<span class="op">=</span><span class="fl">500</span>, seed<span class="op">=</span><span class="fl">1</span><span class="op">)</span></span>
-<span><span class="co">#&gt; Flip-score custom contrasts</span></span>
-<span><span class="co">#&gt; score_type = standardized, n_flips = 500, alternative = two.sided</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;        contrast estimate    Score p.value</span></span>
-<span><span class="co">#&gt;   Low - Control 1.609438 1.732051   0.092</span></span>
-<span><span class="co">#&gt;  High - Control 1.945910 2.108185   0.042</span></span>
-<span><span class="fu"><a href="reference/flipscores_contrasts.html">flipscores_contrasts</a></span><span class="op">(</span><span class="va">toy3_fit</span>, <span class="va">trt.vs.ctrl</span> <span class="op">~</span> <span class="va">trt</span>, ref<span class="op">=</span><span class="st">"Low"</span>,</span>
-<span>                     n_flips<span class="op">=</span><span class="fl">500</span>, seed<span class="op">=</span><span class="fl">1</span><span class="op">)</span></span>
-<span><span class="co">#&gt; Flip-score custom contrasts</span></span>
-<span><span class="co">#&gt; score_type = standardized, n_flips = 500, alternative = two.sided</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;       contrast   estimate      Score p.value</span></span>
-<span><span class="co">#&gt;  Control - Low -1.6094379 -1.7320508   0.092</span></span>
-<span><span class="co">#&gt;     High - Low  0.3364722  0.4096732   0.714</span></span>
-<span><span class="fu"><a href="reference/flipscores_contrasts.html">flipscores_contrasts</a></span><span class="op">(</span><span class="va">toy3_fit</span>, <span class="va">trt.vs.ctrlk</span> <span class="op">~</span> <span class="va">trt</span>,</span>
-<span>                     n_flips<span class="op">=</span><span class="fl">500</span>, seed<span class="op">=</span><span class="fl">1</span><span class="op">)</span></span>
-<span><span class="co">#&gt; Flip-score custom contrasts</span></span>
-<span><span class="co">#&gt; score_type = standardized, n_flips = 500, alternative = two.sided</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;        contrast   estimate      Score p.value</span></span>
-<span><span class="co">#&gt;  Control - High -1.9459101 -2.1081851   0.042</span></span>
-<span><span class="co">#&gt;      Low - High -0.3364722 -0.4096732   0.670</span></span>
-<span></span>
-<span><span class="co"># If trt is involved in an interaction, the output includes a note unless</span></span>
-<span><span class="co"># the interaction partner is included in the contrast specification.</span></span>
-<span><span class="va">toy</span><span class="op">$</span><span class="va">sex</span><span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"F"</span>,<span class="st">"M"</span><span class="op">)</span>, length.out<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">toy</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">toy_int</span><span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm</a></span><span class="op">(</span><span class="va">y</span><span class="op">~</span><span class="va">trt</span><span class="op">*</span><span class="va">sex</span>, data<span class="op">=</span><span class="va">toy</span>, family<span class="op">=</span><span class="va">binomial</span>, x<span class="op">=</span><span class="cn">TRUE</span><span class="op">)</span></span>
-<span><span class="fu"><a href="reference/flipscores_contrasts.html">flipscores_contrasts</a></span><span class="op">(</span><span class="va">toy_int</span>, <span class="va">pairwise</span> <span class="op">~</span> <span class="va">trt</span>,</span>
-<span>                     n_flips<span class="op">=</span><span class="fl">500</span>, seed<span class="op">=</span><span class="fl">1</span><span class="op">)</span></span>
-<span><span class="co">#&gt; Flip-score custom contrasts</span></span>
-<span><span class="co">#&gt; score_type = standardized, n_flips = 500, alternative = two.sided</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;  contrast  estimate     Score p.value</span></span>
-<span><span class="co">#&gt;     A - B -19.07689 -2.561738   0.012</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; NOTE: Results may be misleading due to involvement in interactions: trt:sex</span></span>
-<span><span class="fu"><a href="reference/flipscores_contrasts.html">flipscores_contrasts</a></span><span class="op">(</span><span class="va">toy_int</span>, <span class="va">pairwise</span> <span class="op">~</span> <span class="va">trt</span> <span class="op">|</span> <span class="va">sex</span>,</span>
-<span>                     n_flips<span class="op">=</span><span class="fl">500</span>, seed<span class="op">=</span><span class="fl">1</span><span class="op">)</span></span>
-<span><span class="co">#&gt; Flip-score custom contrasts</span></span>
-<span><span class="co">#&gt; score_type = standardized, n_flips = 500, alternative = two.sided</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;   contrast   estimate     Score p.value</span></span>
-<span><span class="co">#&gt;  A - B | F -19.076894 -2.561738   0.012</span></span>
-<span><span class="co">#&gt;  A - B | M  -2.862201 -2.324174   0.034</span></span>
-<span></span>
-<span><span class="co"># Custom coefficient contrast matrix</span></span>
-<span><span class="va">K</span><span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>,<span class="fl">1</span><span class="op">)</span>, nrow<span class="op">=</span><span class="fl">1</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">K</span><span class="op">)</span><span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">toy_fit</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">rownames</a></span><span class="op">(</span><span class="va">K</span><span class="op">)</span><span class="op">=</span><span class="st">"B - A"</span></span>
-<span><span class="fu"><a href="reference/flipscores_contrasts.html">flipscores_contrasts</a></span><span class="op">(</span><span class="va">toy_fit</span>, linfct<span class="op">=</span><span class="va">K</span>,</span>
-<span>                     n_flips<span class="op">=</span><span class="fl">500</span>, seed<span class="op">=</span><span class="fl">1</span><span class="op">)</span></span>
-<span><span class="co">#&gt; Flip-score custom contrasts</span></span>
-<span><span class="co">#&gt; score_type = standardized, n_flips = 500, alternative = two.sided</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;  contrast estimate    Score p.value</span></span>
-<span><span class="co">#&gt;     B - A 3.332205 3.409809   0.002</span></span></code></pre></div>
+<span><span class="co">#&gt;                    Ncoeff Mahalanobis        p</span></span>
+<span><span class="co">#&gt; Model 2 vs Model 1      1    0.096346 0.001001</span></span></code></pre></div>
 </div>
 <div class="section level3">
-<h3 id="negative-binomial">Negative Binomial<a class="anchor" aria-label="anchor" href="#negative-binomial"></a>
+<h3 id="confidence-intervals">Confidence intervals<a class="anchor" aria-label="anchor" href="#confidence-intervals"></a>
 </h3>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
-<span><span class="va">D</span><span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>x<span class="op">=</span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">40</span><span class="op">)</span><span class="op">/</span><span class="fl">20</span>, z<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">40</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">D</span><span class="op">$</span><span class="va">y</span><span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/stats/NegBinomial.html" class="external-link">rnbinom</a></span><span class="op">(</span><span class="fl">40</span>,mu<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">D</span><span class="op">$</span><span class="va">x</span><span class="op">)</span>,size<span class="op">=</span><span class="fl">3</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="co"># Reuse the same flips for the confidence interval</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/confint.html" class="external-link">confint</a></span><span class="op">(</span><span class="va">mod</span>, parm <span class="op">=</span> <span class="st">"X"</span>, level <span class="op">=</span> <span class="fl">0.95</span>, flips <span class="op">=</span> <span class="va">flips</span><span class="op">)</span></span>
+<span><span class="co">#&gt;       2.5 %    97.5 %</span></span>
+<span><span class="co">#&gt; X 0.2088802 0.6812313</span></span></code></pre></div>
+</div>
+<div class="section level3">
+<h3 id="binomial-and-negative-binomial-models">Binomial and negative binomial models<a class="anchor" aria-label="anchor" href="#binomial-and-negative-binomial-models"></a>
+</h3>
+<p>Standard GLM families are supported, along with <code>family = "negbinom"</code> for negative binomial regression.</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">3</span><span class="op">)</span></span>
+<span><span class="va">dt</span><span class="op">$</span><span class="va">Ybin</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html" class="external-link">rbinom</a></span><span class="op">(</span><span class="va">n</span>, size <span class="op">=</span> <span class="fl">1</span>, prob <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Logistic.html" class="external-link">plogis</a></span><span class="op">(</span><span class="va">eta</span> <span class="op">-</span> <span class="fl">0.5</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">dt</span><span class="op">$</span><span class="va">Ynb</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/NegBinomial.html" class="external-link">rnbinom</a></span><span class="op">(</span><span class="va">n</span>, mu <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">eta</span><span class="op">)</span>, size <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
 <span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="http://www.stats.ox.ac.uk/pub/MASS4/" class="external-link">MASS</a></span><span class="op">)</span></span>
-<span><span class="va">mod_par</span><span class="op">=</span><span class="fu"><a href="https://rdrr.io/pkg/MASS/man/glm.nb.html" class="external-link">glm.nb</a></span><span class="op">(</span><span class="va">y</span><span class="op">~</span><span class="va">x</span><span class="op">+</span><span class="va">z</span>,data<span class="op">=</span><span class="va">D</span>, link<span class="op">=</span><span class="st">"log"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">mod_par</span><span class="op">)</span></span>
+<span><span class="va">binary</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/flipscores.html">flipscores</a></span><span class="op">(</span><span class="va">Ybin</span> <span class="op">~</span> <span class="va">Z</span> <span class="op">+</span> <span class="va">X</span>, data <span class="op">=</span> <span class="va">dt</span>, family <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/family.html" class="external-link">binomial</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>                     to_be_tested <span class="op">=</span> <span class="st">"X"</span>, flips <span class="op">=</span> <span class="va">flips</span><span class="op">)</span></span>
+<span><span class="va">binary</span><span class="op">$</span><span class="va">summary_table</span></span>
+<span><span class="co">#&gt;   .assign response coefficient  estimate    score       se        z      pcor</span></span>
+<span><span class="co">#&gt; X       2     Ybin           X 0.3259728 5.335452 4.086607 1.305595 0.1376218</span></span>
+<span><span class="co">#&gt;           p</span></span>
+<span><span class="co">#&gt; X 0.2122122</span></span>
+<span></span>
+<span><span class="va">negative_binomial</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/flipscores.html">flipscores</a></span><span class="op">(</span><span class="va">Ynb</span> <span class="op">~</span> <span class="va">Z</span> <span class="op">+</span> <span class="va">X</span>, data <span class="op">=</span> <span class="va">dt</span>,</span>
+<span>                                family <span class="op">=</span> <span class="st">"negbinom"</span>,</span>
+<span>                                to_be_tested <span class="op">=</span> <span class="st">"X"</span>, flips <span class="op">=</span> <span class="va">flips</span><span class="op">)</span></span>
+<span><span class="va">negative_binomial</span><span class="op">$</span><span class="va">summary_table</span></span>
+<span><span class="co">#&gt;   .assign response coefficient  estimate    score       se        z      pcor</span></span>
+<span><span class="co">#&gt; X       2      Ynb           X 0.5894862 32.65189 7.685991 4.248235 0.4554586</span></span>
+<span><span class="co">#&gt;             p</span></span>
+<span><span class="co">#&gt; X 0.001001001</span></span></code></pre></div>
+</div>
+<div class="section level3">
+<h3 id="linear-models-with-one-or-more-responses">Linear models with one or more responses<a class="anchor" aria-label="anchor" href="#linear-models-with-one-or-more-responses"></a>
+</h3>
+<p><code><a href="reference/flipscores_lm.html">flipscores_lm()</a></code> provides a dedicated implementation for Gaussian models with an identity link. Use <code>tested_coeffs</code> to select coefficients and <code><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind()</a></code> to analyze several responses together.</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">4</span><span class="op">)</span></span>
+<span><span class="va">dt</span><span class="op">$</span><span class="va">Y1</span> <span class="op">&lt;-</span> <span class="va">dt</span><span class="op">$</span><span class="va">X</span> <span class="op">+</span> <span class="fl">0.5</span> <span class="op">*</span> <span class="op">(</span><span class="va">dt</span><span class="op">$</span><span class="va">Z</span> <span class="op">==</span> <span class="st">"High"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span>, sd <span class="op">=</span> <span class="fl">0.5</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">dt</span><span class="op">$</span><span class="va">X</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">dt</span><span class="op">$</span><span class="va">Y2</span> <span class="op">&lt;-</span> <span class="fl">0.5</span> <span class="op">*</span> <span class="va">dt</span><span class="op">$</span><span class="va">X</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">linear</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/flipscores_lm.html">flipscores_lm</a></span><span class="op">(</span><span class="va">Y1</span> <span class="op">~</span> <span class="va">Z</span> <span class="op">+</span> <span class="va">X</span>, data <span class="op">=</span> <span class="va">dt</span>,</span>
+<span>                        tested_coeffs <span class="op">=</span> <span class="st">"X"</span>, flips <span class="op">=</span> <span class="va">flips</span><span class="op">)</span></span>
+<span><span class="va">linear</span><span class="op">$</span><span class="va">summary_table</span></span>
+<span><span class="co">#&gt;   .assign response coefficient    score    p.values</span></span>
+<span><span class="co">#&gt; 1      NA       Y1           X 55.02558 0.001001001</span></span>
+<span></span>
+<span><span class="va">linear_multi</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/flipscores_lm.html">flipscores_lm</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="va">Y1</span>, <span class="va">Y2</span><span class="op">)</span> <span class="op">~</span> <span class="va">Z</span> <span class="op">+</span> <span class="va">X</span>, data <span class="op">=</span> <span class="va">dt</span>,</span>
+<span>                              tested_coeffs <span class="op">=</span> <span class="st">"X"</span>, flips <span class="op">=</span> <span class="va">flips</span><span class="op">)</span></span>
+<span><span class="va">linear_multi</span><span class="op">$</span><span class="va">summary_table</span></span>
+<span><span class="co">#&gt;   .assign response coefficient    score    p.values</span></span>
+<span><span class="co">#&gt; 1      NA       Y1           X 55.02558 0.001001001</span></span>
+<span><span class="co">#&gt; 2      NA       Y2           X 38.54845 0.001001001</span></span></code></pre></div>
+</div>
+<div class="section level3">
+<h3 id="joint-tests-across-models-or-responses">Joint tests across models or responses<a class="anchor" aria-label="anchor" href="#joint-tests-across-models-or-responses"></a>
+</h3>
+<p>Pass a named list of fitted GLMs to <code><a href="reference/flipscores.html">flipscores()</a></code> to test several models with synchronized flips. The models may use different response families. The result has class <code>jfs</code>; <code><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame()</a></code> extracts its summary table.</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">models</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span>  counts <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm</a></span><span class="op">(</span><span class="va">Y</span> <span class="op">~</span> <span class="va">Z</span> <span class="op">+</span> <span class="va">X</span>, data <span class="op">=</span> <span class="va">dt</span>, family <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/family.html" class="external-link">poisson</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  binary <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm</a></span><span class="op">(</span><span class="va">Ybin</span> <span class="op">~</span> <span class="va">Z</span> <span class="op">+</span> <span class="va">X</span>, data <span class="op">=</span> <span class="va">dt</span>, family <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/family.html" class="external-link">binomial</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">joint</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/flipscores.html">flipscores</a></span><span class="op">(</span><span class="va">models</span>, to_be_tested <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"X"</span>, <span class="st">"ZLow"</span>, <span class="st">"ZHigh"</span><span class="op">)</span>,</span>
+<span>                     flips <span class="op">=</span> <span class="va">flips</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">joint</span><span class="op">)</span></span>
+<span><span class="co">#&gt;    model response coefficient estimate   score     se       z     pcor        p</span></span>
+<span><span class="co">#&gt; 1 counts        Y        ZLow   0.1972  4.2736  4.664  0.9164  0.10562 0.327327</span></span>
+<span><span class="co">#&gt; 2 counts        Y       ZHigh   0.3658  8.7079  4.913  1.7725  0.20182 0.058058</span></span>
+<span><span class="co">#&gt; 3 counts        Y           X   0.4440 50.4787 10.642  4.7433  0.46993 0.001001</span></span>
+<span><span class="co">#&gt; 4 binary     Ybin        ZLow  -0.8748 -3.0435  1.882 -1.6172 -0.17065 0.124124</span></span>
+<span><span class="co">#&gt; 5 binary     Ybin       ZHigh   0.1299  0.4758  1.914  0.2486  0.02622 0.811812</span></span>
+<span><span class="co">#&gt; 6 binary     Ybin           X   0.3260  5.3355  4.087  1.3056  0.13762 0.212212</span></span></code></pre></div>
+<p>For models sharing a family, supply a list of formulas or a matrix response.</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">joint_formulas</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/flipscores.html">flipscores</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>first <span class="op">=</span> <span class="va">Y1</span> <span class="op">~</span> <span class="va">Z</span> <span class="op">+</span> <span class="va">X</span>, second <span class="op">=</span> <span class="va">Y2</span> <span class="op">~</span> <span class="va">Z</span> <span class="op">+</span> <span class="va">X</span><span class="op">)</span>,</span>
+<span>  data <span class="op">=</span> <span class="va">dt</span>, family <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/family.html" class="external-link">gaussian</a></span><span class="op">(</span><span class="op">)</span>, to_be_tested <span class="op">=</span> <span class="st">"X"</span>, flips <span class="op">=</span> <span class="va">flips</span></span>
+<span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">joint_formulas</span><span class="op">)</span></span>
+<span><span class="co">#&gt;    model .assign response coefficient  estimate    score        se        z</span></span>
+<span><span class="co">#&gt; 1  first       2       Y1           X 0.7877086 55.02558 10.724997 5.130592</span></span>
+<span><span class="co">#&gt; 2 second       2       Y2           X 0.5518333 38.54845  9.555715 4.034073</span></span>
+<span><span class="co">#&gt;        pcor           p</span></span>
+<span><span class="co">#&gt; 1 0.5500572 0.001001001</span></span>
+<span><span class="co">#&gt; 2 0.4324980 0.001001001</span></span>
+<span></span>
+<span><span class="va">joint_response</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/flipscores.html">flipscores</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="va">Y1</span>, <span class="va">Y2</span><span class="op">)</span> <span class="op">~</span> <span class="va">Z</span> <span class="op">+</span> <span class="va">X</span>, data <span class="op">=</span> <span class="va">dt</span>,</span>
+<span>                              family <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/family.html" class="external-link">gaussian</a></span><span class="op">(</span><span class="op">)</span>, to_be_tested <span class="op">=</span> <span class="st">"X"</span>,</span>
+<span>                              flips <span class="op">=</span> <span class="va">flips</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">joint_response</span><span class="op">)</span></span>
+<span><span class="co">#&gt;   model .assign response coefficient  estimate    score        se        z</span></span>
+<span><span class="co">#&gt; 1  mod1       2       Y1           X 0.7877086 55.02558 10.724997 5.130592</span></span>
+<span><span class="co">#&gt; 2  mod2       2       Y2           X 0.5518333 38.54845  9.555715 4.034073</span></span>
+<span><span class="co">#&gt;        pcor           p</span></span>
+<span><span class="co">#&gt; 1 0.5500572 0.001001001</span></span>
+<span><span class="co">#&gt; 2 0.4324980 0.001001001</span></span></code></pre></div>
+</div>
+<div class="section level3">
+<h3 id="multiple-testing-and-combined-hypotheses">Multiple testing and combined hypotheses<a class="anchor" aria-label="anchor" href="#multiple-testing-and-combined-hypotheses"></a>
+</h3>
+<p><code><a href="reference/jfs-methods.html">flipscores::p.adjust()</a></code> adds adjusted p-values to the result’s summary table. The <code>maxT</code> and <code>minP</code> methods use the synchronized flip distribution.</p>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">adjusted</span> <span class="op">&lt;-</span> <span class="fu">flipscores</span><span class="fu">::</span><span class="fu"><a href="reference/jfs-methods.html">p.adjust</a></span><span class="op">(</span><span class="va">joint</span>, method <span class="op">=</span> <span class="st">"maxT"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">adjusted</span><span class="op">)</span></span>
+<span><span class="co">#&gt;    model .assign response coefficient   estimate     score        se          z</span></span>
+<span><span class="co">#&gt; 1 counts       1        Y        ZLow  0.1972401  4.273627  4.663523  0.9163946</span></span>
+<span><span class="co">#&gt; 2 counts       1        Y       ZHigh  0.3657580  8.707871  4.912686  1.7725276</span></span>
+<span><span class="co">#&gt; 3 counts       2        Y           X  0.4440212 50.478703 10.642081  4.7433113</span></span>
+<span><span class="co">#&gt; 4 binary       1     Ybin        ZLow -0.8748267 -3.043548  1.881955 -1.6172267</span></span>
+<span><span class="co">#&gt; 5 binary       1     Ybin       ZHigh  0.1298901  0.475813  1.914264  0.2485618</span></span>
+<span><span class="co">#&gt; 6 binary       2     Ybin           X  0.3259728  5.335452  4.086607  1.3055948</span></span>
+<span><span class="co">#&gt;          pcor           p       p.adj</span></span>
+<span><span class="co">#&gt; 1  0.10562216 0.327327327 0.002002002</span></span>
+<span><span class="co">#&gt; 2  0.20181941 0.058058058 0.599599600</span></span>
+<span><span class="co">#&gt; 3  0.46993450 0.001001001 0.299299299</span></span>
+<span><span class="co">#&gt; 4 -0.17064960 0.124124124 0.499499499</span></span>
+<span><span class="co">#&gt; 5  0.02621803 0.811811812 0.399399399</span></span>
+<span><span class="co">#&gt; 6  0.13762179 0.212212212 0.899899900</span></span>
+<span></span>
+<span><span class="va">adjusted_minp</span> <span class="op">&lt;-</span> <span class="fu">flipscores</span><span class="fu">::</span><span class="fu"><a href="reference/jfs-methods.html">p.adjust</a></span><span class="op">(</span><span class="va">joint</span>, method <span class="op">=</span> <span class="st">"minP"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">adjusted_minp</span><span class="op">)</span></span>
+<span><span class="co">#&gt;    model .assign response coefficient   estimate     score        se          z</span></span>
+<span><span class="co">#&gt; 1 counts       1        Y        ZLow  0.1972401  4.273627  4.663523  0.9163946</span></span>
+<span><span class="co">#&gt; 2 counts       1        Y       ZHigh  0.3657580  8.707871  4.912686  1.7725276</span></span>
+<span><span class="co">#&gt; 3 counts       2        Y           X  0.4440212 50.478703 10.642081  4.7433113</span></span>
+<span><span class="co">#&gt; 4 binary       1     Ybin        ZLow -0.8748267 -3.043548  1.881955 -1.6172267</span></span>
+<span><span class="co">#&gt; 5 binary       1     Ybin       ZHigh  0.1298901  0.475813  1.914264  0.2485618</span></span>
+<span><span class="co">#&gt; 6 binary       2     Ybin           X  0.3259728  5.335452  4.086607  1.3055948</span></span>
+<span><span class="co">#&gt;          pcor           p       p.adj</span></span>
+<span><span class="co">#&gt; 1  0.10562216 0.327327327 0.007007007</span></span>
+<span><span class="co">#&gt; 2  0.20181941 0.058058058 0.599599600</span></span>
+<span><span class="co">#&gt; 3  0.46993450 0.001001001 0.299299299</span></span>
+<span><span class="co">#&gt; 4 -0.17064960 0.124124124 0.599599600</span></span>
+<span><span class="co">#&gt; 5  0.02621803 0.811811812 0.399399399</span></span>
+<span><span class="co">#&gt; 6  0.13762179 0.212212212 0.899899900</span></span></code></pre></div>
+<p><code><a href="reference/combine_tests.html">combine_tests()</a></code> tests a combined hypothesis over all tests, over groups defined by summary columns, or over an explicit list of test columns. <code><a href="reference/combine_tests.html">combine_contrasts()</a></code> combines the coefficients belonging to each model term, such as the two coefficients of <code>Z</code>.</p>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Overall test, using maxT by default</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="fu"><a href="reference/combine_tests.html">combine_tests</a></span><span class="op">(</span><span class="va">joint</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt;     model coefficient stat ntests     S        p</span></span>
+<span><span class="co">#&gt; 1 overall        many maxT      6 4.743 0.001001</span></span>
+<span></span>
+<span><span class="co"># Combine the evidence for each coefficient across the two models</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="fu"><a href="reference/combine_tests.html">combine_tests</a></span><span class="op">(</span><span class="va">joint</span>, by <span class="op">=</span> <span class="st">"coefficient"</span>, comb_funct <span class="op">=</span> <span class="st">"Fisher"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt;   model coefficient   stat ntests     S        p</span></span>
+<span><span class="co">#&gt; 1  ZLow        ZLow Fisher      2 8.457 0.001001</span></span>
+<span><span class="co">#&gt; 2 ZHigh       ZHigh Fisher      2 3.203 0.168168</span></span>
+<span><span class="co">#&gt; 3     X           X Fisher      2 3.055 0.189189</span></span>
+<span></span>
+<span><span class="co"># Select tests by their Tspace column names</span></span>
+<span><span class="va">selected</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>X_across_models <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"counts.X"</span>, <span class="st">"binary.X"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="fu"><a href="reference/combine_tests.html">combine_tests</a></span><span class="op">(</span><span class="va">joint</span>, by_list <span class="op">=</span> <span class="va">selected</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt;             model coefficient stat ntests     S        p</span></span>
+<span><span class="co">#&gt; 1 X_across_models        &lt;NA&gt; maxT      2 4.743 0.001001</span></span>
+<span></span>
+<span><span class="co"># Global tests for each term within each model</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="fu"><a href="reference/combine_tests.html">combine_contrasts</a></span><span class="op">(</span><span class="va">joint</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt;      model coefficient        stat ntests        S        p</span></span>
+<span><span class="co">#&gt; 1 counts.1           Z Mahalanobis      2 8.915040 0.006006</span></span>
+<span><span class="co">#&gt; 2 counts.2           X Mahalanobis      1 0.060652 0.058058</span></span>
+<span><span class="co">#&gt; 3 binary.1           Z Mahalanobis      2 4.127062 0.115115</span></span>
+<span><span class="co">#&gt; 4 binary.2           X Mahalanobis      1 0.007598 0.811812</span></span></code></pre></div>
+</div>
+<div class="section level3">
+<h3 id="factor-comparisons-and-custom-contrasts">Factor comparisons and custom contrasts<a class="anchor" aria-label="anchor" href="#factor-comparisons-and-custom-contrasts"></a>
+</h3>
+<p><code><a href="reference/flipscores_contrasts.html">flipscores_contrasts()</a></code> accepts factor contrast formulas with a syntax similar to <code>emmeans</code>, or a custom matrix whose rows are linear functions of the model coefficients. Contrast estimates are on the model’s linear predictor scale. Convert the result with <code><a href="reference/as.jfs.html">as.jfs()</a></code> to adjust its p-values.</p>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">binary_glm</span> <span class="op">&lt;-</span> <span class="va">models</span><span class="op">$</span><span class="va">binary</span></span>
+<span></span>
+<span><span class="va">pairwise_tests</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/flipscores_contrasts.html">flipscores_contrasts</a></span><span class="op">(</span><span class="va">binary_glm</span>, <span class="va">pairwise</span> <span class="op">~</span> <span class="va">Z</span>,</span>
+<span>                                      flips <span class="op">=</span> <span class="va">flips</span><span class="op">)</span></span>
+<span><span class="va">pairwise_tests</span></span>
+<span><span class="co">#&gt; Flip-score custom contrasts</span></span>
+<span><span class="co">#&gt; Call: flipscores_contrasts(model = binary_glm, specs = pairwise ~ Z)</span></span>
+<span><span class="co">#&gt; score_type = standardized, n_flips = 999, alternative = two.sided</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Call:</span></span>
-<span><span class="co">#&gt; glm.nb(formula = y ~ x + z, data = D, link = "log", init.theta = 7.972747099)</span></span>
+<span><span class="co">#&gt;        contrast estimate   Score p.value</span></span>
+<span><span class="co">#&gt;   Control - Low   0.8748  3.0435 0.12412</span></span>
+<span><span class="co">#&gt;  Control - High  -0.1299 -0.4758 0.81181</span></span>
+<span><span class="co">#&gt;      Low - High  -1.0047 -3.5188 0.07908</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu">flipscores</span><span class="fu">::</span><span class="fu"><a href="reference/jfs-methods.html">p.adjust</a></span><span class="op">(</span><span class="fu"><a href="reference/as.jfs.html">as.jfs</a></span><span class="op">(</span><span class="va">pairwise_tests</span><span class="op">)</span>, method <span class="op">=</span> <span class="st">"maxT"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt;         contrast   estimate     Score    p.value     p.adj</span></span>
+<span><span class="co">#&gt; 1  Control - Low  0.8748267  3.043548 0.12412412 0.2992993</span></span>
+<span><span class="co">#&gt; 2 Control - High -0.1298901 -0.475813 0.81181181 0.8998999</span></span>
+<span><span class="co">#&gt; 3     Low - High -1.0047168 -3.518813 0.07907908 0.1991992</span></span>
+<span></span>
+<span><span class="co"># Dunnett-like comparisons against Control, the first factor level</span></span>
+<span><span class="fu"><a href="reference/flipscores_contrasts.html">flipscores_contrasts</a></span><span class="op">(</span><span class="va">binary_glm</span>, <span class="va">dunnett</span> <span class="op">~</span> <span class="va">Z</span>, flips <span class="op">=</span> <span class="va">flips</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Flip-score custom contrasts</span></span>
+<span><span class="co">#&gt; Call: flipscores_contrasts(model = binary_glm, specs = dunnett ~ Z)</span></span>
+<span><span class="co">#&gt; score_type = standardized, n_flips = 999, alternative = two.sided</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Coefficients:</span></span>
-<span><span class="co">#&gt;             Estimate Std. Error z value Pr(&gt;|z|)    </span></span>
-<span><span class="co">#&gt; (Intercept) -0.15365    0.29358  -0.523    0.601    </span></span>
-<span><span class="co">#&gt; x            0.92089    0.21481   4.287 1.81e-05 ***</span></span>
-<span><span class="co">#&gt; z           -0.01282    0.13606  -0.094    0.925    </span></span>
-<span><span class="co">#&gt; ---</span></span>
-<span><span class="co">#&gt; Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</span></span>
+<span><span class="co">#&gt;        contrast estimate   Score p.value</span></span>
+<span><span class="co">#&gt;   Low - Control  -0.8748 -3.0435  0.1241</span></span>
+<span><span class="co">#&gt;  High - Control   0.1299  0.4758  0.8118</span></span>
+<span></span>
+<span><span class="co"># Choose a different reference level</span></span>
+<span><span class="fu"><a href="reference/flipscores_contrasts.html">flipscores_contrasts</a></span><span class="op">(</span><span class="va">binary_glm</span>, <span class="va">trt.vs.ctrl</span> <span class="op">~</span> <span class="va">Z</span>, ref <span class="op">=</span> <span class="st">"Low"</span>,</span>
+<span>                     flips <span class="op">=</span> <span class="va">flips</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Flip-score custom contrasts</span></span>
+<span><span class="co">#&gt; Call: flipscores_contrasts(model = binary_glm, specs = trt.vs.ctrl ~ </span></span>
+<span><span class="co">#&gt;     Z, ref = "Low")</span></span>
+<span><span class="co">#&gt; score_type = standardized, n_flips = 999, alternative = two.sided</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; (Dispersion parameter for Negative Binomial(7.9727) family taken to be 1)</span></span>
+<span><span class="co">#&gt;       contrast estimate Score p.value</span></span>
+<span><span class="co">#&gt;  Control - Low   0.8748 3.044 0.12412</span></span>
+<span><span class="co">#&gt;     High - Low   1.0047 3.519 0.07908</span></span>
+<span></span>
+<span><span class="co"># A coefficient contrast matrix: High minus Control, adjusted for X</span></span>
+<span><span class="va">K</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fl">0</span>, nrow <span class="op">=</span> <span class="fl">1</span>, ncol <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">binary_glm</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>            dimnames <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="st">"High - Control"</span>, <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">binary_glm</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">K</span><span class="op">[</span><span class="fl">1</span>, <span class="st">"ZHigh"</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fl">1</span></span>
+<span><span class="fu"><a href="reference/flipscores_contrasts.html">flipscores_contrasts</a></span><span class="op">(</span><span class="va">binary_glm</span>, linfct <span class="op">=</span> <span class="va">K</span>, flips <span class="op">=</span> <span class="va">flips</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Flip-score custom contrasts</span></span>
+<span><span class="co">#&gt; Call: flipscores_contrasts(model = binary_glm, linfct = K)</span></span>
+<span><span class="co">#&gt; score_type = standardized, n_flips = 999, alternative = two.sided</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;     Null deviance: 61.217  on 39  degrees of freedom</span></span>
-<span><span class="co">#&gt; Residual deviance: 41.312  on 37  degrees of freedom</span></span>
-<span><span class="co">#&gt; AIC: 154.29</span></span>
+<span><span class="co">#&gt;        contrast estimate  Score p.value</span></span>
+<span><span class="co">#&gt;  High - Control   0.1299 0.4758  0.8118</span></span></code></pre></div>
+<p>For interactions, include the conditioning factor after <code>|</code> to obtain comparisons within its levels.</p>
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">dt</span><span class="op">$</span><span class="va">sex</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"F"</span>, <span class="st">"M"</span><span class="op">)</span>, length.out <span class="op">=</span> <span class="va">n</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">interaction_glm</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm</a></span><span class="op">(</span><span class="va">Ybin</span> <span class="op">~</span> <span class="va">Z</span> <span class="op">*</span> <span class="va">sex</span> <span class="op">+</span> <span class="va">X</span>, data <span class="op">=</span> <span class="va">dt</span>, family <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/family.html" class="external-link">binomial</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="reference/flipscores_contrasts.html">flipscores_contrasts</a></span><span class="op">(</span><span class="va">interaction_glm</span>, <span class="va">pairwise</span> <span class="op">~</span> <span class="va">Z</span> <span class="op">|</span> <span class="va">sex</span>, flips <span class="op">=</span> <span class="va">flips</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Flip-score custom contrasts</span></span>
+<span><span class="co">#&gt; Call: flipscores_contrasts(model = interaction_glm, specs = pairwise ~ </span></span>
+<span><span class="co">#&gt;     Z | sex)</span></span>
+<span><span class="co">#&gt; score_type = standardized, n_flips = 999, alternative = two.sided</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Number of Fisher Scoring iterations: 1</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;               Theta:  7.97 </span></span>
-<span><span class="co">#&gt;           Std. Err.:  6.95 </span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;  2 x log-likelihood:  -146.286</span></span>
-<span><span class="va">mod</span><span class="op">=</span><span class="fu"><a href="reference/flipscores.html">flipscores</a></span><span class="op">(</span><span class="va">y</span><span class="op">~</span><span class="va">x</span><span class="op">+</span><span class="va">z</span>, data<span class="op">=</span><span class="va">D</span>, family <span class="op">=</span> <span class="st">"negbinom"</span><span class="op">)</span> </span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">mod</span><span class="op">)</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Call:</span></span>
-<span><span class="co">#&gt; flipscores(formula = y ~ x + z, family = "Negative Binomial(7.9727)(link='log')", </span></span>
-<span><span class="co">#&gt;     data = data, score_type = "standardized", n_flips = 5000, </span></span>
-<span><span class="co">#&gt;     alternative = "two.sided", to_be_tested = c("(Intercept)", </span></span>
-<span><span class="co">#&gt;     "x", "z"), precompute_flips = TRUE)</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Coefficients:</span></span>
-<span><span class="co">#&gt;             estimate    score       se        z     pcor     p</span></span>
-<span><span class="co">#&gt; (Intercept) -0.15365 -1.84162  3.42399 -0.53786 -0.08725 0.570</span></span>
-<span><span class="co">#&gt; x            0.92089 14.93128  4.42610  3.37346  0.54725 0.001</span></span>
-<span><span class="co">#&gt; z           -0.01282 -0.72457  7.24491 -0.10001 -0.01622 0.952</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; (Dispersion parameter for Negative Binomial(7.9727) family taken to be 0.9960228)</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;     Null deviance: 61.217  on 39  degrees of freedom</span></span>
-<span><span class="co">#&gt; Residual deviance: 41.312  on 37  degrees of freedom</span></span>
-<span><span class="co">#&gt; AIC: 154.29</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Number of Fisher Scoring iterations: 1</span></span></code></pre></div>
+<span><span class="co">#&gt;            contrast  estimate     Score p.value</span></span>
+<span><span class="co">#&gt;   Control - Low | F -0.002095 -0.003422 0.99800</span></span>
+<span><span class="co">#&gt;  Control - High | F -0.310520 -0.523788 0.72973</span></span>
+<span><span class="co">#&gt;      Low - High | F -0.308426 -0.519452 0.73173</span></span>
+<span><span class="co">#&gt;   Control - Low | M  1.809095  3.064933 0.01702</span></span>
+<span><span class="co">#&gt;  Control - High | M  0.056456  0.090463 0.94795</span></span>
+<span><span class="co">#&gt;      Low - High | M -1.752639 -2.996643 0.03003</span></span></code></pre></div>
 </div>
 </div>
 <div class="section level2">

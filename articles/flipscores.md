@@ -32,9 +32,9 @@ summary(mod)
 #> 
 #> Coefficients:
 #>             estimate    score       se        z     pcor     p
-#> (Intercept)  0.02207  0.26383  3.44133  0.07666  0.01595 0.934
-#> ZB           0.02318  0.13383  2.39994  0.05576  0.01165 0.953
-#> ZC           0.15946  1.36568  2.93906  0.46467  0.09651 0.646
+#> (Intercept)  0.02207  0.26383  3.44133  0.07666  0.01595 0.938
+#> ZB           0.02318  0.13383  2.39994  0.05576  0.01165 0.958
+#> ZC           0.15946  1.36568  2.93906  0.46467  0.09651 0.657
 #> X            0.89732 35.59669  6.63014  5.36892  0.72553 0.000
 #> 
 #> (Dispersion parameter for poisson family taken to be 1)
@@ -63,8 +63,8 @@ anova(mod)
 #> 
 #> Model: Y ~ Z + X
 #>   Ncoeff Mahalanobis      p
-#> Z      2    0.239167 0.8948
-#> X      1    0.042289 0.0002
+#> Z      2    0.240412 0.9074
+#> X      1    0.041608 0.0002
 # or
 mod0 <- flipscores(Y~Z,data=dt,family="poisson",x=TRUE)
 anova(mod0,mod)
@@ -77,7 +77,7 @@ anova(mod0,mod)
 #> Model 1: Y ~ Z
 #> Model 2: Y ~ Z + X
 #>                    Ncoeff Mahalanobis     p
-#> Model 2 vs Model 1      1    0.041449 2e-04
+#> Model 2 vs Model 1      1    0.042412 2e-04
 # and
 mod0 <- flipscores(Y~X,data=dt,family="poisson",x=TRUE)
 anova(mod0,mod)
@@ -90,7 +90,7 @@ anova(mod0,mod)
 #> Model 1: Y ~ X
 #> Model 2: Y ~ Z + X
 #>                    Ncoeff Mahalanobis      p
-#> Model 2 vs Model 1      2     0.27817 0.8896
+#> Model 2 vs Model 1      2     0.27771 0.8878
 ```
 
 Equivalently, one might apply the `flipscores` function to a precomputed
@@ -107,9 +107,9 @@ summary(mod2)
 #> 
 #> Coefficients:
 #>             estimate    score       se        z     pcor     p
-#> (Intercept)  0.02207  0.26383  3.44133  0.07666  0.01595 0.935
-#> ZB           0.02318  0.13383  2.39994  0.05576  0.01165 0.954
-#> ZC           0.15946  1.36568  2.93906  0.46467  0.09651 0.654
+#> (Intercept)  0.02207  0.26383  3.44133  0.07666  0.01595 0.939
+#> ZB           0.02318  0.13383  2.39994  0.05576  0.01165 0.957
+#> ZC           0.15946  1.36568  2.93906  0.46467  0.09651 0.660
 #> X            0.89732 35.59669  6.63014  5.36892  0.72553 0.000
 #> 
 #> (Dispersion parameter for poisson family taken to be 1)
@@ -139,9 +139,9 @@ summary(flipscores(model, flips = flps))
 #> 
 #> Coefficients:
 #>             estimate    score       se        z     pcor     p
-#> (Intercept)  0.02207  0.26383  3.44133  0.07666  0.01595 0.941
-#> ZB           0.02318  0.13383  2.39994  0.05576  0.01165 0.945
-#> ZC           0.15946  1.36568  2.93906  0.46467  0.09651 0.647
+#> (Intercept)  0.02207  0.26383  3.44133  0.07666  0.01595 0.945
+#> ZB           0.02318  0.13383  2.39994  0.05576  0.01165 0.944
+#> ZC           0.15946  1.36568  2.93906  0.46467  0.09651 0.668
 #> X            0.89732 35.59669  6.63014  5.36892  0.72553 0.001
 #> 
 #> (Dispersion parameter for poisson family taken to be 1)
@@ -159,9 +159,9 @@ summary(flipscores(model, flips = flps))
 #> 
 #> Coefficients:
 #>             estimate    score       se        z     pcor     p
-#> (Intercept)  0.02207  0.26383  3.44133  0.07666  0.01595 0.941
-#> ZB           0.02318  0.13383  2.39994  0.05576  0.01165 0.945
-#> ZC           0.15946  1.36568  2.93906  0.46467  0.09651 0.647
+#> (Intercept)  0.02207  0.26383  3.44133  0.07666  0.01595 0.945
+#> ZB           0.02318  0.13383  2.39994  0.05576  0.01165 0.944
+#> ZC           0.15946  1.36568  2.93906  0.46467  0.09651 0.668
 #> X            0.89732 35.59669  6.63014  5.36892  0.72553 0.001
 #> 
 #> (Dispersion parameter for poisson family taken to be 1)
@@ -185,10 +185,10 @@ summary(flipscores(model, alternative = "less"))
 #> 
 #> Coefficients:
 #>             estimate    score       se        z     pcor     p
-#> (Intercept)  0.02207  0.26383  3.44133  0.07666  0.01595 0.937
-#> ZB           0.02318  0.13383  2.39994  0.05576  0.01165 0.958
-#> ZC           0.15946  1.36568  2.93906  0.46467  0.09651 0.655
-#> X            0.89732 35.59669  6.63014  5.36892  0.72553 0.000
+#> (Intercept)  0.02207  0.26383  3.44133  0.07666  0.01595 0.936
+#> ZB           0.02318  0.13383  2.39994  0.05576  0.01165 0.956
+#> ZC           0.15946  1.36568  2.93906  0.46467  0.09651 0.662
+#> X            0.89732 35.59669  6.63014  5.36892  0.72553 0.001
 #> 
 #> (Dispersion parameter for poisson family taken to be 1)
 #> 
@@ -205,9 +205,9 @@ summary(flipscores(model, alternative = "greater"))
 #> 
 #> Coefficients:
 #>             estimate    score       se        z     pcor     p
-#> (Intercept)  0.02207  0.26383  3.44133  0.07666  0.01595 0.932
-#> ZB           0.02318  0.13383  2.39994  0.05576  0.01165 0.956
-#> ZC           0.15946  1.36568  2.93906  0.46467  0.09651 0.665
+#> (Intercept)  0.02207  0.26383  3.44133  0.07666  0.01595 0.938
+#> ZB           0.02318  0.13383  2.39994  0.05576  0.01165 0.960
+#> ZC           0.15946  1.36568  2.93906  0.46467  0.09651 0.638
 #> X            0.89732 35.59669  6.63014  5.36892  0.72553 0.000
 #> 
 #> (Dispersion parameter for poisson family taken to be 1)
@@ -252,7 +252,7 @@ summary(flipscores(model, to_be_tested = c(1, 4), flips = flps))
 #> 
 #> Coefficients:
 #>             estimate    score       se        z     pcor     p
-#> (Intercept)  0.02207  0.26383  3.44133  0.07666  0.01595 0.941
+#> (Intercept)  0.02207  0.26383  3.44133  0.07666  0.01595 0.945
 #> ZB           0.02318       NA       NA       NA       NA    NA
 #> ZC           0.15946       NA       NA       NA       NA    NA
 #> X            0.89732 35.59669  6.63014  5.36892  0.72553 0.001
@@ -283,7 +283,7 @@ summary(flipscores(model, to_be_tested = "ZB", flips = flps))
 #> Coefficients:
 #>             estimate   score      se       z    pcor     p
 #> (Intercept)  0.02207      NA      NA      NA      NA    NA
-#> ZB           0.02318 0.13383 2.39994 0.05576 0.01165 0.945
+#> ZB           0.02318 0.13383 2.39994 0.05576 0.01165 0.944
 #> ZC           0.15946      NA      NA      NA      NA    NA
 #> X            0.89732      NA      NA      NA      NA    NA
 #> 
@@ -303,7 +303,7 @@ summary(flipscores(model, to_be_tested = 2, flips = flps))
 #> Coefficients:
 #>             estimate   score      se       z    pcor     p
 #> (Intercept)  0.02207      NA      NA      NA      NA    NA
-#> ZB           0.02318 0.13383 2.39994 0.05576 0.01165 0.945
+#> ZB           0.02318 0.13383 2.39994 0.05576 0.01165 0.944
 #> ZC           0.15946      NA      NA      NA      NA    NA
 #> X            0.89732      NA      NA      NA      NA    NA
 #> 
@@ -325,17 +325,17 @@ Negative Binomial family. This, in particular, should be indicated as
 summary(flipscores(Y ~ Z + X, data = dt, family = "negbinom"))
 #> 
 #> Call:
-#> flipscores(formula = Y ~ Z + X, family = "Negative Binomial(20776.66)(link='log')", 
+#> flipscores(formula = Y ~ Z + X, family = "Negative Binomial(20776.65)(link='log')", 
 #>     data = dt)
 #> 
 #> Coefficients:
 #>             estimate    score       se        z     pcor     p
-#> (Intercept)  0.02208  0.26385  3.18354  0.08288  0.01595 0.937
-#> ZB           0.02316  0.13368  2.20995  0.06049  0.01164 0.954
-#> ZC           0.15946  1.36541  2.72310  0.50142  0.09650 0.661
+#> (Intercept)  0.02208  0.26385  3.18354  0.08288  0.01595 0.946
+#> ZB           0.02316  0.13368  2.20995  0.06049  0.01164 0.964
+#> ZC           0.15946  1.36541  2.72310  0.50142  0.09650 0.657
 #> X            0.89733 17.36132  4.68164  3.70839  0.71368 0.000
 #> 
-#> (Dispersion parameter for Negative Binomial(20776.66) family taken to be 0.8801237)
+#> (Dispersion parameter for Negative Binomial(20776.65) family taken to be 0.8801237)
 #> 
 #>     Null deviance: 60.815  on 29  degrees of freedom
 #> Residual deviance: 26.636  on 26  degrees of freedom
@@ -355,10 +355,10 @@ confint(mod, n_flips = 1000)
 #> Warning in FUN(X[[i]], ...): A confidence bound was not found in the search
 #> interval -- returning Inf
 #>                  2.5 %    97.5 %
-#> (Intercept) -1.1595126 0.5261235
-#> ZB                -Inf 1.1675956
-#> ZC          -0.7995090 1.2807057
-#> X            0.5579769 1.4274212
+#> (Intercept) -1.0362927 0.5301235
+#> ZB                -Inf 0.9971451
+#> ZC          -0.8027875 1.1504556
+#> X            0.5871822 1.3900753
 ```
 
 As before, various options are allowed, including the possibility to
@@ -368,16 +368,16 @@ generate symmetric confidence intervals.
 
 confint(mod, parm = 4, flips = flps) # parm == to_be_tested!
 #>       2.5 %   97.5 %
-#> X 0.6138759 1.433631
+#> X 0.5754116 1.475297
 confint(mod, parm = 4, level = 0.99, flips = flps)
 #>       0.5 %   99.5 %
-#> X 0.5219799 1.642276
+#> X 0.4347393 1.852008
 confint(mod, parm = 4, alternative = "greater", flips = flps)
 #>        Est.     95 %
-#> X 0.8973217 1.292329
+#> X 0.8973217 1.360011
 confint(mod, parm = 4, type = "symmetric", flips = flps)
-#>       2.5 %   97.5 %
-#> X 0.4960628 1.298581
+#>      2.5 %   97.5 %
+#> X 0.423077 1.371566
 ```
 
 ## Other examples
@@ -570,9 +570,9 @@ summary(res)
 #> 
 #> Coefficients:
 #>             estimate    score       se        z     pcor     p
-#> (Intercept)  0.10358  5.15889  5.96233  0.86525  0.12489 0.394
-#> x1          -0.04491 -2.41629  6.15867 -0.39234 -0.05663 0.700
-#> x2           0.02313  1.20293  6.04796  0.19890  0.02871 0.814
+#> (Intercept)  0.10358  5.15889  5.96233  0.86525  0.12489 0.386
+#> x1          -0.04491 -2.41629  6.15867 -0.39234 -0.05663 0.696
+#> x2           0.02313  1.20293  6.04796  0.19890  0.02871 0.812
 #> 
 #> (Dispersion parameter for gaussian family taken to be 0.7175968)
 #> 
@@ -591,7 +591,7 @@ summary(res_lm)
 #> score_type = Standardized, n_flips = , alternative = two.sided
 #> 
 #>  response coefficient score p.values
-#>        y1          x2 1.203   0.8226
+#>        y1          x2 1.203    0.817
 
 models <- list(
   glm(y1 ~ x1 + x2, data = df, family = gaussian()),
@@ -620,20 +620,20 @@ summary(res)
 #> 13  mod4        y sexM:age_groupYoung -1.42334 -0.7735 0.7440 -1.0396 -0.13456
 #> 14  mod5       y1                <NA>       NA  1.2029     NA      NA       NA
 #>         p p.values
-#> 1  0.3950       NA
-#> 2  0.6986       NA
-#> 3  0.8220       NA
-#> 4  0.7142       NA
-#> 5  0.3016       NA
-#> 6  0.1358       NA
-#> 7  0.3016       NA
-#> 8  0.1582       NA
-#> 9  0.6328       NA
-#> 10 0.3536       NA
-#> 11 0.6660       NA
-#> 12 0.9092       NA
-#> 13 0.3270       NA
-#> 14     NA    0.822
+#> 1  0.3856       NA
+#> 2  0.7076       NA
+#> 3  0.8184       NA
+#> 4  0.7134       NA
+#> 5  0.2950       NA
+#> 6  0.1340       NA
+#> 7  0.2950       NA
+#> 8  0.1680       NA
+#> 9  0.6274       NA
+#> 10 0.3694       NA
+#> 11 0.6606       NA
+#> 12 0.9204       NA
+#> 13 0.3302       NA
+#> 14     NA   0.8184
 
 
 flipscores_lm(y1 ~ x1 + x2, data = df)
