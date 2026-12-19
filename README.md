@@ -146,7 +146,7 @@ anova(mod0, mod, n_flips = 999)
 #> Model 1: Y ~ Z
 #> Model 2: Y ~ Z + X
 #>                    Ncoeff Mahalanobis        p
-#> Model 2 vs Model 1      1    0.093064 0.001001
+#> Model 2 vs Model 1      1    0.092195 0.002002
 ```
 
 ### Combining coefficient tests
@@ -380,17 +380,26 @@ summary(adjusted_minp)
 
 # Adjust a single fitted model and inspect its adjusted p-values
 adjusted_model <- p.adjust(mod)
-adjusted_model$summary_table
-#>             .assign response coefficient  estimate     score        se
-#> (Intercept)       0        Y (Intercept) 0.1521459  5.249486  5.667331
-#> ZLow              1        Y        ZLow 0.1972401  4.273627  4.663523
-#> ZHigh             1        Y       ZHigh 0.3657580  8.707871  4.912686
-#> X                 2        Y           X 0.4440212 50.478703 10.642081
-#>                     z      pcor           p       p.adj
-#> (Intercept) 0.9262713 0.1036541 0.355355355 0.599599600
-#> ZLow        0.9163946 0.1056222 0.327327327 0.599599600
-#> ZHigh       1.7725276 0.2018194 0.058058058 0.199199199
-#> X           4.7433113 0.4699345 0.001001001 0.002002002
+summary(adjusted_model)
+#> 
+#> Call:
+#> flipscores(formula = Y ~ Z + X, family = "poisson(link='log')", 
+#>     data = dt, flips = flips, x = TRUE)
+#> 
+#> Coefficients:
+#>             estimate   score      se       z    pcor     p
+#> (Intercept)   0.1521  5.2495  5.6673  0.9263  0.1037 0.355
+#> ZLow          0.1972  4.2736  4.6635  0.9164  0.1056 0.327
+#> ZHigh         0.3658  8.7079  4.9127  1.7725  0.2018 0.058
+#> X             0.4440 50.4787 10.6421  4.7433  0.4699 0.001
+#> 
+#> (Dispersion parameter for poisson family taken to be 1)
+#> 
+#>     Null deviance: 108.297  on 89  degrees of freedom
+#> Residual deviance:  82.096  on 86  degrees of freedom
+#> AIC: 271.84
+#> 
+#> Number of Fisher Scoring iterations: 5
 
 # Numeric input uses the standard stats methods
 p.adjust(c(first = 0.01, second = 0.04, third = 0.20), method = "BH")

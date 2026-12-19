@@ -218,7 +218,7 @@ summary(adjusted_minp)
 
 # Adjust a single fitted model and inspect its adjusted p-values
 adjusted_model <- p.adjust(mod)
-adjusted_model$summary_table
+summary(adjusted_model)
 
 # Numeric input uses the standard stats methods
 p.adjust(c(first = 0.01, second = 0.04, third = 0.20), method = "BH")
