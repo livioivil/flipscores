@@ -22,9 +22,23 @@
 #--------------------------------------------
 # Bind Tspace from all models column-wise
 #--------------------------------------------
-.get_all_Tspace <- function(mods) {
+.get_all_Tspace <- function(mods, data_frame_names = NULL) {
   Tspaces <- lapply(mods, function(mod) mod$Tspace)
-  do.call(cbind, Tspaces)
+  if (is.null(data_frame_names))
+    data_frame_names <- vapply(Tspaces, is.data.frame, logical(1))
+  if (any(data_frame_names)) {
+    # Preserve the column labels previously supplied by cbind.data.frame.
+    # Only zero-row templates are converted, avoiding copies of test values.
+    templates <- lapply(seq_along(Tspaces), function(i) {
+      x <- Tspaces[[i]][FALSE, , drop = FALSE]
+      if (data_frame_names[i]) as.data.frame(x, optional = TRUE) else as.matrix(x)
+    })
+    names(templates) <- names(Tspaces)
+    column_names <- colnames(do.call(cbind, templates))
+  }
+  out <- do.call(cbind, lapply(Tspaces, as.matrix))
+  if (any(data_frame_names)) colnames(out) <- column_names
+  out
 }
 
 #--------------------------------------------
@@ -107,6 +121,7 @@
 .as_jfs_component <- function(object, name = NULL) {
   if (inherits(object, "jfs")) {
     out <- object
+    out$Tspace <- as.matrix(out$Tspace)
     if (is.null(out$objects)) {
       out$objects <- .joint_objects(out)
     }
@@ -132,7 +147,7 @@
   }
 
   out <- list(
-    Tspace = object$Tspace,
+    Tspace = as.matrix(object$Tspace),
     summary_table = .get_all_summary_table(objects),
     objects = objects,
     call = object$call

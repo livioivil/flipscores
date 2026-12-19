@@ -81,6 +81,9 @@ A \code{flipscores} object (case 1) or a \code{jfs}
   \code{objects}, with resolved identifiers in \code{attr(scores, "id")},
   and an \code{alignment} list containing the common \code{rows} and local
   row-to-common-row \code{index} maps.
+  \code{Tspace} is a numeric matrix with one column per test. Its first
+  row contains the observed statistics; column names retain the original
+  coefficient names, with model prefixes for joint GLM results.
 }
 \description{
 Extended version of \code{flipscores()} supporting joint testing when

@@ -57,7 +57,7 @@ test_that("joint cluster flips produce the same tests as explicit local flips", 
         if (type == "effective") x <- residuals(lm(x ~ null$model$z))
         expected_stat <- as.vector(local %*% (x * residual)) /
           sqrt(summary(null)$dispersion * sum(x^2))
-        expect_equal(joint$objects[[i]]$Tspace$x, expected_stat, tolerance = 1e-8)
+        expect_equal(joint$objects[[i]]$Tspace[, "x"], expected_stat, tolerance = 1e-8)
       }
     }
   }
@@ -199,7 +199,8 @@ test_that("explicit vectors and single-cluster flips work in both generation mod
     expect_equal(nrow(single$Tspace), 1)
     one_cluster <- flipscores(models[[1]], id = rep("one", 8), to_be_tested = "x",
                                n_flips = 11, seed = 2, precompute_flips = precompute)
-    expect_equal(abs(one_cluster$Tspace$x), rep(abs(single$Tspace$x), 11))
+    expect_equal(abs(one_cluster$Tspace[, "x"]),
+                 rep(abs(unname(single$Tspace[, "x"])), 11))
   }
 })
 

@@ -42,92 +42,208 @@ De Santis, R., Goeman, J. J., Hemerik, J., Davenport, S., & Finos, L. (2025). In
 
 De Santis, R., Goeman,  J. J., Davenport, S., Hemerik, J., & Finos, L. (2025) Permutation-based multiple testing when fitting many generalized linear models Electronic Journal of Statistics 19 (2), 3317-3332 <https://doi.org/10.1214/25-EJS2409>
 
-## Some examples
+## Examples
 
-```{r,  message = FALSE}
+The examples below run in order and use simulated data. Seeds and shared sign
+flips make the results reproducible. We use 999 flips to keep the examples
+quick; the default is 5000.
+
+### Fit a GLM and test its coefficients
+
+`flipscores()` fits a GLM and tests its coefficients by sign-flipping score
+contributions. `summary()` reports estimates, scores and p-values.
+
+```{r glm, message = FALSE}
 library(flipscores)
 set.seed(1)
-dt=data.frame(X=rnorm(20),
-   Z=factor(rep(LETTERS[1:3],length.out=20)))
-dt$Y=rpois(n=20,lambda=exp(dt$X))
-mod=flipscores(Y~Z+X,data=dt,family="poisson",x=TRUE)
+
+n <- 90
+dt <- data.frame(
+  X = rnorm(n),
+  Z = factor(rep(c("Control", "Low", "High"), each = n / 3),
+             levels = c("Control", "Low", "High"))
+)
+eta <- 0.3 + 0.4 * dt$X + 0.3 * (dt$Z == "High")
+dt$Y <- rpois(n, lambda = exp(eta))
+
+flips <- make_flips(n_obs = n, n_flips = 999,
+                    obs_names = rownames(dt))
+mod <- flipscores(Y ~ Z + X, data = dt, family = poisson(),
+                  flips = flips, x = TRUE)
 summary(mod)
 
-# Anova test
+# Test only X, with a one-sided alternative
+mod_x <- flipscores(Y ~ Z + X, data = dt, family = poisson(),
+                    to_be_tested = "X", alternative = "greater",
+                    flips = flips)
+mod_x$summary_table
+```
+
+Use the coefficient names from `names(coef(mod))` in `to_be_tested`.
+For example, the factor `Z` has coefficients `ZLow` and `ZHigh`.
+
+### ANOVA and model updates
+
+`anova()` tests whole terms, including factors with several coefficients,
+or compares two nested models. `update()` refits a model after a formula
+change. `confint()` obtains confidence intervals by inverting score tests.
+
+```{r inference}
 anova(mod)
-# or
-mod0=flipscores(Y~Z,data=dt,family="poisson",x=TRUE)
-anova(mod0,mod)
-# and
-mod0=flipscores(Y~X,data=dt,family="poisson")
-anova(mod0,mod)
 
+mod0 <- update(mod, formula = . ~ . - X)
+set.seed(2)
+anova(mod0, mod, n_flips = 999)
 ```
 
-### Custom contrasts
-
-The `flipscores_contrasts()` helper defines factor contrasts with a syntax
-similar to `emmeans`, or accepts a custom coefficient contrast matrix in the
-spirit of `multcomp::glht()`, then applies the flip-score test.
-
-```{r, message = FALSE}
-set.seed(11)
-toy=data.frame(
-  trt=factor(rep(c("A","B"), each=15))
-)
-toy$y=rbinom(30, 1, ifelse(toy$trt=="B", .65, .35))
-
-toy_fit=glm(y~trt, data=toy, family=binomial, x=TRUE)
-
-# Formula interface
-flipscores_contrasts(toy_fit, pairwise ~ trt,
-                     n_flips=500, seed=1)
-
-# Dunnett-like all-versus-one comparisons
-toy3=data.frame(
-  trt=factor(rep(c("Control","Low","High"), each=12),
-             levels=c("Control","Low","High"))
-)
-toy3$y=rbinom(nrow(toy3), 1,
-              ifelse(toy3$trt=="High", .7,
-                     ifelse(toy3$trt=="Low", .55, .35)))
-toy3_fit=glm(y~trt, data=toy3, family=binomial, x=TRUE)
-flipscores_contrasts(toy3_fit, dunnett ~ trt,
-                     n_flips=500, seed=1)
-flipscores_contrasts(toy3_fit, trt.vs.ctrl ~ trt, ref="Low",
-                     n_flips=500, seed=1)
-flipscores_contrasts(toy3_fit, trt.vs.ctrlk ~ trt,
-                     n_flips=500, seed=1)
-
-# If trt is involved in an interaction, the output includes a note unless
-# the interaction partner is included in the contrast specification.
-toy$sex=factor(rep(c("F","M"), length.out=nrow(toy)))
-toy_int=glm(y~trt*sex, data=toy, family=binomial, x=TRUE)
-flipscores_contrasts(toy_int, pairwise ~ trt,
-                     n_flips=500, seed=1)
-flipscores_contrasts(toy_int, pairwise ~ trt | sex,
-                     n_flips=500, seed=1)
-
-# Custom coefficient contrast matrix
-K=matrix(c(0,1), nrow=1)
-colnames(K)=names(coef(toy_fit))
-rownames(K)="B - A"
-flipscores_contrasts(toy_fit, linfct=K,
-                     n_flips=500, seed=1)
+### Confidence intervals
+```{r}
+# Reuse the same flips for the confidence interval
+confint(mod, parm = "X", level = 0.95, flips = flips)
 ```
 
-### Negative Binomial
 
-```{r,  message = FALSE}
-set.seed(1)
-D=data.frame(x=(1:40)/20, z=rnorm(40))
-D$y=rnbinom(40,mu=exp(D$x),size=3)
+### Binomial and negative binomial models
 
-library(MASS)
-mod_par=glm.nb(y~x+z,data=D, link="log")
-summary(mod_par)
-mod=flipscores(y~x+z, data=D, family = "negbinom") 
-summary(mod)
+Standard GLM families are supported, along with `family = "negbinom"` for
+negative binomial regression.
+
+```{r families}
+set.seed(3)
+dt$Ybin <- rbinom(n, size = 1, prob = plogis(eta - 0.5))
+dt$Ynb <- rnbinom(n, mu = exp(eta), size = 3)
+
+binary <- flipscores(Ybin ~ Z + X, data = dt, family = binomial(),
+                     to_be_tested = "X", flips = flips)
+binary$summary_table
+
+negative_binomial <- flipscores(Ynb ~ Z + X, data = dt,
+                                family = "negbinom",
+                                to_be_tested = "X", flips = flips)
+negative_binomial$summary_table
+```
+
+### Linear models with one or more responses
+
+`flipscores_lm()` provides a dedicated implementation for Gaussian models
+with an identity link. Use `tested_coeffs` to select coefficients and
+`cbind()` to analyze several responses together.
+
+```{r linear-models}
+set.seed(4)
+dt$Y1 <- dt$X + 0.5 * (dt$Z == "High") +
+  rnorm(n, sd = 0.5 + abs(dt$X))
+dt$Y2 <- 0.5 * dt$X + rnorm(n)
+
+linear <- flipscores_lm(Y1 ~ Z + X, data = dt,
+                        tested_coeffs = "X", flips = flips)
+linear$summary_table
+
+linear_multi <- flipscores_lm(cbind(Y1, Y2) ~ Z + X, data = dt,
+                              tested_coeffs = "X", flips = flips)
+linear_multi$summary_table
+```
+
+### Joint tests across models or responses
+
+Pass a named list of fitted GLMs to `flipscores()` to test several models
+with synchronized flips. The models may use different response families.
+The result has class `jfs`; `as.data.frame()` extracts its summary table.
+
+```{r joint-models}
+models <- list(
+  counts = glm(Y ~ Z + X, data = dt, family = poisson()),
+  binary = glm(Ybin ~ Z + X, data = dt, family = binomial())
+)
+joint <- flipscores(models, to_be_tested = c("X", "ZLow", "ZHigh"),
+                     flips = flips)
+summary(joint)
+```
+
+For models sharing a family, supply a list of formulas or a matrix response.
+
+```{r joint-interfaces}
+joint_formulas <- flipscores(
+  list(first = Y1 ~ Z + X, second = Y2 ~ Z + X),
+  data = dt, family = gaussian(), to_be_tested = "X", flips = flips
+)
+as.data.frame(joint_formulas)
+
+joint_response <- flipscores(cbind(Y1, Y2) ~ Z + X, data = dt,
+                              family = gaussian(), to_be_tested = "X",
+                              flips = flips)
+as.data.frame(joint_response)
+```
+
+### Multiple testing and combined hypotheses
+
+`flipscores::p.adjust()` adds adjusted p-values to the result's summary
+table. The `maxT` and `minP` methods use the synchronized flip distribution.
+
+```{r multiple-testing}
+adjusted <- flipscores::p.adjust(joint, method = "maxT")
+as.data.frame(adjusted)
+
+adjusted_minp <- flipscores::p.adjust(joint, method = "minP")
+as.data.frame(adjusted_minp)
+```
+
+`combine_tests()` tests a combined hypothesis over all tests, over groups
+defined by summary columns, or over an explicit list of test columns.
+`combine_contrasts()` combines the coefficients belonging to each model
+term, such as the two coefficients of `Z`.
+
+```{r combined-tests}
+# Overall test, using maxT by default
+summary(combine_tests(joint))
+
+# Combine the evidence for each coefficient across the two models
+summary(combine_tests(joint, by = "coefficient", comb_funct = "Fisher"))
+
+# Select tests by their Tspace column names
+selected <- list(X_across_models = c("counts.X", "binary.X"))
+summary(combine_tests(joint, by_list = selected))
+
+# Global tests for each term within each model
+summary(combine_contrasts(joint))
+```
+
+### Factor comparisons and custom contrasts
+
+`flipscores_contrasts()` accepts factor contrast formulas with a syntax
+similar to `emmeans`, or a custom matrix whose rows are linear functions
+of the model coefficients. Contrast estimates are on the model's linear
+predictor scale. Convert the result with `as.jfs()` to adjust its p-values.
+
+```{r contrasts}
+binary_glm <- models$binary
+
+pairwise_tests <- flipscores_contrasts(binary_glm, pairwise ~ Z,
+                                      flips = flips)
+pairwise_tests
+as.data.frame(flipscores::p.adjust(as.jfs(pairwise_tests), method = "maxT"))
+
+# Dunnett-like comparisons against Control, the first factor level
+flipscores_contrasts(binary_glm, dunnett ~ Z, flips = flips)
+
+# Choose a different reference level
+flipscores_contrasts(binary_glm, trt.vs.ctrl ~ Z, ref = "Low",
+                     flips = flips)
+
+# A coefficient contrast matrix: High minus Control, adjusted for X
+K <- matrix(0, nrow = 1, ncol = length(coef(binary_glm)),
+            dimnames = list("High - Control", names(coef(binary_glm))))
+K[1, "ZHigh"] <- 1
+flipscores_contrasts(binary_glm, linfct = K, flips = flips)
+```
+
+For interactions, include the conditioning factor after `|` to obtain
+comparisons within its levels.
+
+```{r interaction-contrasts}
+dt$sex <- factor(rep(c("F", "M"), length.out = n))
+interaction_glm <- glm(Ybin ~ Z * sex + X, data = dt, family = binomial())
+flipscores_contrasts(interaction_glm, pairwise ~ Z | sex, flips = flips)
 ```
 
 

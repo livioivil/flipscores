@@ -24,6 +24,7 @@ as.jfs.fs_contrasts <- function(x, ...) {
   if (!inherits(x, "fs_contrasts")) {
     stop("The object must be of class 'fs_contrasts'")
   }
+  x$Tspace <- as.matrix(x$Tspace)
 
   # Aggiungi qui la logica specifica o restituisci l'oggetto con classe aggiornata
   class(x) <- unique(c("jfs", class(x)))
@@ -50,6 +51,11 @@ as.jfs.fs_contrasts <- function(x, ...) {
   names(mods) <- .set_mods_names(mods)
   mods_names <- names(mods)
   leaves <- .fs_joint_models(mods)
+  # GLM engines formerly returned data frames. Keep their joint column
+  # naming convention after switching the numerical storage to matrices.
+  uses_glm_names <- function(model) {
+    any(vapply(.fs_joint_models(list(model)), inherits, logical(1), what = "glm"))
+  }
   rows <- lapply(leaves, .fs_model_rows)
   # A common vector cannot identify models with different fitted row counts.
   # Check before resolving IDs or computing scores, and explain the alternative.
@@ -100,7 +106,8 @@ as.jfs.fs_contrasts <- function(x, ...) {
     if (inherits(model, "jfs") && !inherits(model, "fs_contrasts")) {
       children <- lapply(model$objects, run, tested = tested)
       model$objects <- children
-      model$Tspace <- .get_all_Tspace(children)
+      model$Tspace <- .get_all_Tspace(
+        children, data_frame_names = vapply(children, uses_glm_names, logical(1)))
       model$summary_table <- .get_all_summary_table(children)
       child_leaves <- .fs_joint_models(children)
       model$alignment <- .fs_score_alignment(
@@ -168,7 +175,8 @@ as.jfs.fs_contrasts <- function(x, ...) {
     run(mods[[i]], tested)
   })
   names(mods) <- mods_names
-  out <- list(Tspace = .get_all_Tspace(mods),
+  out <- list(Tspace = .get_all_Tspace(
+                mods, data_frame_names = vapply(mods, uses_glm_names, logical(1))),
               summary_table = .get_all_summary_table(mods),
               objects = mods, alignment = alignment, call = match.call())
   class(out) <- c("jfs", "list")
@@ -184,7 +192,7 @@ as.jfs.fs_contrasts <- function(x, ...) {
 #' @export as.jfs
 
 as.jfs.default <- function(object, ...) {
-  Tspace=object$Tspace
+  Tspace=as.matrix(object$Tspace)
   summary_table=object$summary_table
   call=object$call
 
@@ -193,7 +201,7 @@ as.jfs.default <- function(object, ...) {
     call      = call,
     summary_table = summary_table,
     Tspace = Tspace,
-    objects      = object,
+    objects      = object
   )
   class(jfs_obj) <- "jfs"
   jfs_obj

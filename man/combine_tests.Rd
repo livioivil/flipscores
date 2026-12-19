@@ -26,7 +26,7 @@ The elements with the same value will be combined. If \code{by} is a vector, the
 The argument is inactive if \code{by_list} is not \code{NULL}.}
 
 \item{by_list}{NULL (default) or a list of vectors. For each vector of the list it combines test statistics with position given by the element of the vector.
-If the vectors in the list are characters, these refer to names(mods$Tspace).}
+If the vectors in the list are characters, these refer to colnames(mods$Tspace).}
 
 \item{tail}{direction of the alternative hypothesis. It can be "two.sided" (or 0, the default), "less" (or -1) or "greater" (or +1).}
 }

@@ -14,7 +14,7 @@
 #' The elements with the same value will be combined. If \code{by} is a vector, the values are defined by row-wise concatenation of the values of the columns in \code{by}.
 #' The argument is inactive if \code{by_list} is not \code{NULL}.
 #' @param by_list NULL (default) or a list of vectors. For each vector of the list it combines test statistics with position given by the element of the vector.
-#' If the vectors in the list are characters, these refer to names(mods$Tspace).
+#' If the vectors in the list are characters, these refer to colnames(mods$Tspace).
 #' @param tail direction of the alternative hypothesis. It can be "two.sided" (or 0, the default), "less" (or -1) or "greater" (or +1).
 
 
@@ -132,10 +132,12 @@ combine_contrasts <- function (mods, comb_funct = "Mahalanobis", tail = 0)
   comb_name = names(combined)[id]
   if (is.null(comb_name))
     comb_name = "combined"
-  Tspace = npc(mods$Tspace[, combined[[id]],drop=FALSE], comb_funct = comb_funct,
+  columns <- combined[[id]]
+  Tspace = npc(mods$Tspace[, columns,drop=FALSE], comb_funct = comb_funct,
                tail = tail)
   colnames(Tspace) = comb_name
-  Coeff=mods$summary_table[combined[[id]],"coefficient"]
+  if (is.character(columns)) columns <- match(columns, colnames(mods$Tspace))
+  Coeff=mods$summary_table[columns,"coefficient"]
   Coeff=unique(Coeff)
   if(length(Coeff) > 1) Coeff="many"
   summary_table = data.frame(coefficient = Coeff, stat = comb_funct,

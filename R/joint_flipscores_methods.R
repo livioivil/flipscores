@@ -112,7 +112,7 @@ c.jfs <- function(...) {
     .as_jfs_component(dots[[i]], dot_names[i])
   })
 
-  nrows <- vapply(pieces, function(x) nrow(as.matrix(x$Tspace)), integer(1))
+  nrows <- vapply(pieces, function(x) nrow(x$Tspace), integer(1))
   if (length(unique(nrows)) > 1) {
     stop("Cannot combine Tspace matrices with different numbers of rows.",
          call. = FALSE)
@@ -124,7 +124,7 @@ c.jfs <- function(...) {
   }
 
   out <- list(
-    Tspace = do.call(cbind, lapply(pieces, `[[`, "Tspace")),
+    Tspace = .get_all_Tspace(pieces),
     summary_table = .rbind_fill(lapply(pieces, `[[`, "summary_table")),
     objects = objects,
     call = match.call()

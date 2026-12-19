@@ -51,6 +51,9 @@
 #'   \code{objects}, with resolved identifiers in \code{attr(scores, "id")},
 #'   and an \code{alignment} list containing the common \code{rows} and local
 #'   row-to-common-row \code{index} maps.
+#'   \code{Tspace} is a numeric matrix with one column per test. Its first
+#'   row contains the observed statistics; column names retain the original
+#'   coefficient names, with model prefixes for joint GLM results.
 #'
 #' @examples
 #' set.seed(1)
@@ -487,7 +490,7 @@ flipscores <- function(formula,
                            function(x) attributes(x[[1]]$scores)$scale_objects$nrm)
   std_dev        <- sapply(results,
                            function(x) attributes(x[[1]]$scores)$sd)
-  model$Tspace   <- data.frame(lapply(results, function(x) x[[1]]$Tspace))
+  model$Tspace   <- do.call(cbind, lapply(results, function(x) x[[1]]$Tspace))
   model$p.values <- sapply(results, function(x) x[[1]]$p.values)
 
   flip_param_call$flips <- NULL
@@ -503,8 +506,8 @@ flipscores <- function(formula,
     names(nrm)            <-
     names(std_dev)        <-
     names(model$scores)   <-
-    names(model$Tspace)   <-
     names(model$p.values) <- to_be_tested
+  colnames(model$Tspace) <- to_be_tested
 
   # build a clean glm call for update() - only valid glm() arguments
   glm_call <- model$call
