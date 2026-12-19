@@ -158,20 +158,74 @@ model.matrix.fs_lm <- function(object, ...) {
   display_call
 }
 
-#' @description \code{p.adjust} method for class "\code{jfs}" and "\code{flipscores}".
-#' Add adjusted p-values into the \code{jfs}and \code{flipscores} object.
+#' @description \code{p.adjust()} is an S3 generic for adjusting p-values in
+#' flip-score results or numeric vectors.
 #' @rdname jfs-methods
-#' @param object an object of class \code{jfs} and \code{flipscores}.
-#' @param method any method implemented in \code{flip.adjust} or
-#' a custom function. In the last case it must be a function that uses a matrix
-#' as input and returns a vector of adjusted p-values equal to the number of columns of the inputed matrix.
+#' @param p A numeric vector of p-values, or an object of class
+#' \code{flipscores}, \code{jfs}, \code{fs_lm}, or \code{fs_contrasts}.
+#' @param object Compatibility alias for \code{p}. Supply only one of them.
+#' @param method For flip-score results, \code{"maxT"} (default),
+#' \code{"minP"} (also \code{"minp"}, \code{"Tippet"}, or \code{"Tippett"}),
+#' or a function that takes the tail-transformed \code{Tspace} matrix and
+#' returns one adjusted p-value per column. For numeric vectors, a method
+#' supported by \code{\link[stats:p.adjust]{stats::p.adjust}}, defaulting
+#' to \code{"holm"}.
 #' @param tail argument: expresses the tail direction of the alternative hypothesis.
 #' It can be "two.sided" (or 0, the default), "less" (or -1) or "greater" (or +1).
-#' @param ... additional arguments to be passed
+#' @param n Total number of hypotheses, used only for numeric vectors.
+#' @param ... Additional arguments passed to the flip-score adjustment
+#' procedure, such as \code{alphas} and \code{weights} for maxT.
+#' @details After loading \code{flipscores}, use \code{p.adjust(result)}
+#' to dispatch on the result's class. Flip-score methods add \code{p.adj}
+#' to \code{summary_table} and retain the original object class. The default
+#' method delegates numeric input to \code{stats::p.adjust()}. Calling
+#' \code{stats::p.adjust()} directly does not perform S3 dispatch.
+#' @return For flip-score results, the object with adjusted p-values in
+#' \code{summary_table$p.adj} and the method in \code{p.adjust.method}.
+#' For numeric input, a vector of adjusted p-values.
 #' @docType methods
 #' @export
+p.adjust <- function(p, ..., object) {
+  if (!missing(object)) {
+    if (!missing(p))
+      stop("Supply only one of 'p' and 'object'.", call. = FALSE)
+    return(p.adjust(object, ...))
+  }
+  UseMethod("p.adjust")
+}
 
-p.adjust <- function (object, method = "maxT", tail = 0, ...)
+#' @rdname jfs-methods
+#' @method p.adjust default
+#' @export
+p.adjust.default <- function(p, method = "holm", n = length(p), ...) {
+  # Let stats evaluate its default n after removing missing p-values.
+  if (missing(n)) return(stats::p.adjust(p, method = method))
+  stats::p.adjust(p, method = method, n = n)
+}
+
+#' @rdname jfs-methods
+#' @method p.adjust flipscores
+#' @export
+p.adjust.flipscores <- function(p, method = "maxT", tail = 0, ...) {
+  .p_adjust_flipscores(p, method = method, tail = tail, ...)
+}
+
+#' @rdname jfs-methods
+#' @method p.adjust jfs
+#' @export
+p.adjust.jfs <- p.adjust.flipscores
+
+#' @rdname jfs-methods
+#' @method p.adjust fs_lm
+#' @export
+p.adjust.fs_lm <- p.adjust.flipscores
+
+#' @rdname jfs-methods
+#' @method p.adjust fs_contrasts
+#' @export
+p.adjust.fs_contrasts <- p.adjust.flipscores
+
+.p_adjust_flipscores <- function(object, method = "maxT", tail = 0, ...)
 {
   if(is.character(method)){
     if(method=="maxT"){

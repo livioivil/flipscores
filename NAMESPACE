@@ -7,6 +7,11 @@ S3method(c,jfs)
 S3method(confint,flipscores)
 S3method(model.matrix,fs_contrasts)
 S3method(model.matrix,fs_lm)
+S3method(p.adjust,default)
+S3method(p.adjust,flipscores)
+S3method(p.adjust,fs_contrasts)
+S3method(p.adjust,fs_lm)
+S3method(p.adjust,jfs)
 S3method(plot,jfs)
 S3method(print,custom_contrast_matrix)
 S3method(print,custom_contrasts)
@@ -52,7 +57,6 @@ importFrom(stats,
   glm,
   median,
   model.matrix,
-  p.adjust,
   pchisq,
   plogis,
   pnorm,

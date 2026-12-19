@@ -74,12 +74,12 @@ summary(mod)
 
 # Test only X, with a one-sided alternative
 mod_x <- flipscores(Y ~ Z + X, data = dt, family = poisson(),
-                    to_be_tested = "X", alternative = "greater",
+                    tested_coeffs = "X", alternative = "greater",
                     flips = flips)
-mod_x$summary_table
+summary(mod_x)
 ```
 
-Use the coefficient names from `names(coef(mod))` in `to_be_tested`.
+Use the coefficient names from `names(coef(mod))` in `tested_coeffs` (or `to_be_tested`).
 For example, the factor `Z` has coefficients `ZLow` and `ZHigh`.
 
 ### ANOVA and model updates
@@ -94,6 +94,32 @@ anova(mod)
 mod0 <- update(mod, formula = . ~ . - X)
 set.seed(2)
 anova(mod0, mod, n_flips = 999)
+```
+
+### Combining coefficient tests
+
+`combine_contrasts()` combines the coefficients of each model term using
+the Mahalanobis statistic, giving ANOVA-like tests. `combine_tests()` can
+combine a chosen set of coefficients or all selected coefficients together.
+The examples reuse `mod` and its flips, excluding the intercept.
+
+```{r anova-combinations}
+term_tests <- flipscores(list(counts = mod),
+                         tested_coeffs = c("ZLow", "ZHigh", "X"),
+                         flips = flips)
+
+# Tests for Z and X, matching anova(mod)
+summary(combine_contrasts(term_tests))
+
+# Tests for Z and X using Fisher's combination
+summary(combine_contrasts(term_tests, comb_funct = "Fisher"))
+
+# Test Z alone by combining its two coefficient tests
+summary(combine_tests(term_tests, comb_funct = "Mahalanobis",
+                       by_list = list(Z = c("counts.ZLow", "counts.ZHigh"))))
+
+# Overall test of Z and X using maxT
+summary(combine_tests(term_tests, comb_funct = "maxT"))
 ```
 
 ### Confidence intervals
@@ -114,13 +140,13 @@ dt$Ybin <- rbinom(n, size = 1, prob = plogis(eta - 0.5))
 dt$Ynb <- rnbinom(n, mu = exp(eta), size = 3)
 
 binary <- flipscores(Ybin ~ Z + X, data = dt, family = binomial(),
-                     to_be_tested = "X", flips = flips)
-binary$summary_table
+                     flips = flips)
+summary(binary)
 
 negative_binomial <- flipscores(Ynb ~ Z + X, data = dt,
                                 family = "negbinom",
-                                to_be_tested = "X", flips = flips)
-negative_binomial$summary_table
+                                flips = flips)
+summary(negative_binomial)
 ```
 
 ### Linear models with one or more responses
@@ -137,25 +163,25 @@ dt$Y2 <- 0.5 * dt$X + rnorm(n)
 
 linear <- flipscores_lm(Y1 ~ Z + X, data = dt,
                         tested_coeffs = "X", flips = flips)
-linear$summary_table
+summary(linear)
 
 linear_multi <- flipscores_lm(cbind(Y1, Y2) ~ Z + X, data = dt,
                               tested_coeffs = "X", flips = flips)
-linear_multi$summary_table
+summary(linear_multi)
 ```
 
 ### Joint tests across models or responses
 
 Pass a named list of fitted GLMs to `flipscores()` to test several models
 with synchronized flips. The models may use different response families.
-The result has class `jfs`; `as.data.frame()` extracts its summary table.
+The result has class `jfs`; `summary()` extracts its summary table.
 
 ```{r joint-models}
 models <- list(
   counts = glm(Y ~ Z + X, data = dt, family = poisson()),
   binary = glm(Ybin ~ Z + X, data = dt, family = binomial())
 )
-joint <- flipscores(models, to_be_tested = c("X", "ZLow", "ZHigh"),
+joint <- flipscores(models, tested_coeffs = c("X", "ZLow", "ZHigh"),
                      flips = flips)
 summary(joint)
 ```
@@ -165,28 +191,41 @@ For models sharing a family, supply a list of formulas or a matrix response.
 ```{r joint-interfaces}
 joint_formulas <- flipscores(
   list(first = Y1 ~ Z + X, second = Y2 ~ Z + X),
-  data = dt, family = gaussian(), to_be_tested = "X", flips = flips
+  data = dt, family = gaussian(), tested_coeffs = "X", flips = flips
 )
-as.data.frame(joint_formulas)
+summary(joint_formulas)
 
 joint_response <- flipscores(cbind(Y1, Y2) ~ Z + X, data = dt,
-                              family = gaussian(), to_be_tested = "X",
+                              family = gaussian(), tested_coeffs = "X",
                               flips = flips)
-as.data.frame(joint_response)
+summary(joint_response)
 ```
 
 ### Multiple testing and combined hypotheses
 
-`flipscores::p.adjust()` adds adjusted p-values to the result's summary
-table. The `maxT` and `minP` methods use the synchronized flip distribution.
+After `library(flipscores)`, `p.adjust()` dispatches on the input class.
+For flip-score results it adds adjusted p-values to the result's summary
+table, using `maxT` by default. The `maxT` and `minP` methods use the
+synchronized flip distribution. Numeric vectors are passed to
+`stats::p.adjust()`, using Holm's correction by default.
 
 ```{r multiple-testing}
-adjusted <- flipscores::p.adjust(joint, method = "maxT")
-as.data.frame(adjusted)
+adjusted <- p.adjust(joint, method = "maxT")
+summary(adjusted)
 
-adjusted_minp <- flipscores::p.adjust(joint, method = "minP")
-as.data.frame(adjusted_minp)
+adjusted_minp <- p.adjust(joint, method = "minP")
+summary(adjusted_minp)
+
+# Adjust a single fitted model and inspect its adjusted p-values
+adjusted_model <- p.adjust(mod)
+adjusted_model$summary_table
+
+# Numeric input uses the standard stats methods
+p.adjust(c(first = 0.01, second = 0.04, third = 0.20), method = "BH")
 ```
+
+Use the exported `p.adjust()` generic for result objects;
+`stats::p.adjust()` itself does not dispatch on their classes.
 
 `combine_tests()` tests a combined hypothesis over all tests, over groups
 defined by summary columns, or over an explicit list of test columns.
@@ -221,7 +260,7 @@ binary_glm <- models$binary
 pairwise_tests <- flipscores_contrasts(binary_glm, pairwise ~ Z,
                                       flips = flips)
 pairwise_tests
-as.data.frame(flipscores::p.adjust(as.jfs(pairwise_tests), method = "maxT"))
+summary(p.adjust(as.jfs(pairwise_tests), method = "maxT"))
 
 # Dunnett-like comparisons against Control, the first factor level
 flipscores_contrasts(binary_glm, dunnett ~ Z, flips = flips)

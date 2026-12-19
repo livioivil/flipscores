@@ -4,25 +4,61 @@
 \name{jfs-methods}
 \alias{jfs-methods}
 \alias{p.adjust}
+\alias{p.adjust.default}
+\alias{p.adjust.flipscores}
+\alias{p.adjust.jfs}
+\alias{p.adjust.fs_lm}
+\alias{p.adjust.fs_contrasts}
 \title{Methods for jfs objects}
 \usage{
-p.adjust(object, method = "maxT", tail = 0, ...)
+p.adjust(p, ..., object)
+
+\method{p.adjust}{default}(p, method = "holm", n = length(p), ...)
+
+\method{p.adjust}{flipscores}(p, method = "maxT", tail = 0, ...)
+
+\method{p.adjust}{jfs}(p, method = "maxT", tail = 0, ...)
+
+\method{p.adjust}{fs_lm}(p, method = "maxT", tail = 0, ...)
+
+\method{p.adjust}{fs_contrasts}(p, method = "maxT", tail = 0, ...)
 }
 \arguments{
-\item{object}{an object of class \code{jfs} and \code{flipscores}.}
+\item{p}{A numeric vector of p-values, or an object of class
+\code{flipscores}, \code{jfs}, \code{fs_lm}, or \code{fs_contrasts}.}
 
-\item{method}{any method implemented in \code{flip.adjust} or
-a custom function. In the last case it must be a function that uses a matrix
-as input and returns a vector of adjusted p-values equal to the number of columns of the inputed matrix.}
+\item{...}{Additional arguments passed to the flip-score adjustment
+procedure, such as \code{alphas} and \code{weights} for maxT.}
+
+\item{object}{Compatibility alias for \code{p}. Supply only one of them.}
+
+\item{method}{For flip-score results, \code{"maxT"} (default),
+\code{"minP"} (also \code{"minp"}, \code{"Tippet"}, or \code{"Tippett"}),
+or a function that takes the tail-transformed \code{Tspace} matrix and
+returns one adjusted p-value per column. For numeric vectors, a method
+supported by \code{\link[stats:p.adjust]{stats::p.adjust}}, defaulting
+to \code{"holm"}.}
+
+\item{n}{Total number of hypotheses, used only for numeric vectors.}
 
 \item{tail}{argument: expresses the tail direction of the alternative hypothesis.
 It can be "two.sided" (or 0, the default), "less" (or -1) or "greater" (or +1).}
-
-\item{...}{additional arguments to be passed}
+}
+\value{
+For flip-score results, the object with adjusted p-values in
+\code{summary_table$p.adj} and the method in \code{p.adjust.method}.
+For numeric input, a vector of adjusted p-values.
 }
 \description{
 Collection of methods for objects of class \code{jfs}.
 
-\code{p.adjust} method for class "\code{jfs}" and "\code{flipscores}".
-Add adjusted p-values into the \code{jfs}and \code{flipscores} object.
+\code{p.adjust()} is an S3 generic for adjusting p-values in
+flip-score results or numeric vectors.
+}
+\details{
+After loading \code{flipscores}, use \code{p.adjust(result)}
+to dispatch on the result's class. Flip-score methods add \code{p.adj}
+to \code{summary_table} and retain the original object class. The default
+method delegates numeric input to \code{stats::p.adjust()}. Calling
+\code{stats::p.adjust()} directly does not perform S3 dispatch.
 }
